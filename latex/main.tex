@@ -1,16 +1,21 @@
-\documentclass{article}
-\usepackage{amsmath,amssymb,amsthm}
+\documentclass[sigplan,10pt,anonymous,review]{acmart}
+\usepackage{amsmath}
 \usepackage{booktabs}
 \usepackage{siunitx}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
-\usepackage[hidelinks,hypertexnames=false]{hyperref}
 \usepackage{graphicx}
-\usepackage{mlsys2026}
 \usepackage{microtype}
 \usepackage{array}
 \sisetup{detect-all}
-\ClearShipoutPicture
+\setcopyright{none}
+\setlength{\headheight}{16pt}
+\setlength{\emergencystretch}{3em}
+\ccsdesc[500]{Information systems~Storage management}
+\ccsdesc[300]{Computer systems organization~Parallel architectures}
+\ccsdesc[200]{Computing methodologies~Machine learning}
+\acmConference[ATC '27]{ACM SIGOPS Annual Technical Conference}{June 2027}{Rennes, France}
+\acmYear{2027}
 \hypersetup{
   pdftitle={What an In-Flight Prefetch Costs a Demand Read: Per-Request NVMe Measurements for SSD-Resident MoE},
   pdfauthor={Anonymous submission},
@@ -26,18 +31,12 @@
 \renewcommand{\textfraction}{0.05}
 \renewcommand{\floatpagefraction}{0.70}
 
-\def\mlsystitlerunning{Per-Request Prefetch Cost on NVMe}
 \title{What an In-Flight Prefetch Costs a Demand Read:\\
 Per-Request NVMe Measurements for SSD-Resident MoE}
 \author{Anonymous submission}
-\date{}
-\ifdefined\pdfinfoomitdate \pdfinfoomitdate=1 \fi
+\affiliation{\institution{Anonymous}\country{}}
 
 \begin{document}
-\twocolumn[
-\mlsystitle{What an In-Flight Prefetch Costs a Demand Read: Per-Request NVMe Measurements for SSD-Resident MoE}
-{\centering\small Anonymous submission\par}
-\vskip 0.15in
 
 \begin{abstract}
 Prefetching an expert from SSD helps only if the demand read it overlaps is not delayed past the
@@ -57,9 +56,8 @@ The study covers one device and one host, uses synthetic reads rather than model
 includes no end-to-end MoE inference.
 \end{abstract}
 
-\noindent\textbf{Keywords:} Mixture-of-Experts, SSD offloading, prefetching, I/O contention, NVMe characterization, io\_uring
-\vskip 0.3in]
-\chead{\small\bf Per-Request Prefetch Cost on NVMe}
+\keywords{Mixture-of-Experts, SSD offloading, prefetching, I/O contention, NVMe characterization, io\_uring}
+\maketitle
 
 \section{Introduction}
 
@@ -399,6 +397,15 @@ cache and SSD mapping tables may exploit. The demand-size sweep covers 256 KiB t
 brackets the per-expert payloads of the reference models, but the mapping from routing to our
 request stream is not measured.
 
+We did capture the router itself. For 128 prompt tokens over 15 layers of OLMoE-1B-7B (15,360 top-8
+selections), the expert histogram is non-uniform (the most used expert is chosen 401 times against a
+mean of 240, 10.5 standard deviations above a uniform assignment) and the top-1 probability averages
+0.102, so routing is neither uniform nor sharply peaked. Consecutive tokens share 2.86 of their 8
+experts (Jaccard 0.24) and adjacent layers share 1.00, which bounds what a next-token or next-layer
+prefetcher can retain: most of each layer's expert set is new work at every position. This is a
+workload characterization from a separate run, not a replay, so it constrains request sizes but
+contributes no latency measurement.
+
 \paragraph{Depth is not hardware queue depth.}
 The field $q$ counts prefetch requests issued per demand cycle. It is not the NVMe submission-queue
 occupancy, and with twelve hardware threads the host may serialize or coalesce differently than a
@@ -480,6 +487,6 @@ produces; the capture reads a reordered or reused buffer rather than the router 
 and its evidence are recorded in the artifact's invalidation ledger, and no routing claim in this
 paper depends on it.
 
-\bibliographystyle{plainnat}
+\bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
 \end{document}

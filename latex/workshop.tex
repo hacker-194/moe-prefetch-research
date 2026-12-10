@@ -1,28 +1,24 @@
-\documentclass{article}
-\usepackage{amsmath,amssymb,booktabs,siunitx,pgfplots}
+\documentclass[sigplan,10pt,anonymous,review]{acmart}
+\usepackage{amsmath,booktabs,siunitx,pgfplots}
 \pgfplotsset{compat=1.18}
-\usepackage[hidelinks,hypertexnames=false]{hyperref}
-\usepackage{mlsys2026}
 \usepackage{microtype}
 \sisetup{detect-all}
-\ClearShipoutPicture
+\setcopyright{none}
+\setlength{\headheight}{16pt}
+\setlength{\emergencystretch}{3em}
+\acmConference[ATC '27]{ACM SIGOPS Annual Technical Conference}{June 2027}{Rennes, France}
+\acmYear{2027}
 \hypersetup{
   pdftitle={What an In-Flight Prefetch Costs a Demand Read: Per-Request NVMe Measurements for SSD-Resident MoE},
   pdfauthor={Anonymous submission},
   pdfsubject={SSD-resident mixture-of-experts I/O measurement (workshop version)},
   pdfkeywords={mixture-of-experts, SSD offloading, prefetching, NVMe, io\_uring, I/O contention}
 }
-\def\mlsystitlerunning{Per-Request Prefetch Cost on NVMe}
 \title{What an In-Flight Prefetch Costs a Demand Read:\\
 Per-Request NVMe Measurements for SSD-Resident MoE}
 \author{Anonymous submission}
-\date{}
-\ifdefined\pdfinfoomitdate \pdfinfoomitdate=1 \fi
+\affiliation{\institution{Anonymous}\country{}}
 \begin{document}
-\twocolumn[
-\mlsystitle{What an In-Flight Prefetch Costs a Demand Read: Per-Request NVMe Measurements for SSD-Resident MoE}
-{\centering\small Anonymous submission\par}
-\vskip 0.1in
 \begin{abstract}
 Prefetching an expert from SSD helps only if the demand read it overlaps is not delayed past the
 compute it was meant to hide. We measure that delay per request on a Lexar 512 GB NVMe SSD using
@@ -37,8 +33,8 @@ throughput, and would suggest that concurrency is cheap; the per-request records
 completing 6.2$\times$ later than that proxy implies. The study covers one device and one host, uses
 synthetic reads, and includes no end-to-end MoE inference.
 \end{abstract}
-\vskip 0.2in]
-\chead{\small\bf Per-Request Prefetch Cost on NVMe}
+\keywords{Mixture-of-Experts, SSD offloading, prefetching, I/O contention, NVMe, io\_uring}
+\maketitle
 
 \section{Motivation and contribution}
 Mixture-of-Experts (MoE) models activate a subset of a larger expert pool per token, but selected
@@ -58,9 +54,9 @@ timestamps: how long does a demand read wait when a speculative read is already 
 \section{Per-request measurement}
 Every read is issued through \texttt{io\_uring} (\texttt{IORING\_OP\_READ}) with \texttt{O\_DIRECT},
 4 KiB-aligned buffers and offsets, and \texttt{IOSQE\_ASYNC} against a 2 GiB scratch file. The
-harness records a request identifier, role (demand or prefetch), payload, offset, and
-\texttt{CLOCK\_MONOTONIC} timestamps at submit invocation, at return from the submit call, and at
-completion-queue observation. Latency is therefore submit-invocation to completion-observed in
+harness records a request identifier, role (demand or prefetch), payload, offset, and a monotonic
+clock reading at submit invocation, at return from the submit call, and at completion-queue
+observation. Latency is therefore submit-invocation to completion-observed in
 userspace; it includes syscall, io-wq dispatch, kernel and block-layer time, and device service, but
 is not a device-only service time. Each configuration runs as a separate process with three
 warm-up requests. Solo configurations issue 200 demand reads; mixed configurations issue 150

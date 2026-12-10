@@ -78,6 +78,17 @@ unvalidated. Any future route-traced workload must first demonstrate a
 non-uniform expert histogram and stability across batch sizes before its
 latency numbers may be quoted.
 
+**Retry.** The same day, the capture was redone from the router's softmax
+probabilities (`ffn_moe_probs`, all 64 experts per token) rather than the top-k
+selection tensor, using `moe_probe.cpp`, and that capture passes validation:
+probabilities sum to 1 per token, the expert histogram is non-uniform (max 401 vs
+mean 240 selections, 10.5 sd over uniform), and consecutive-token expert sets
+overlap by 0.24 Jaccard instead of 0.002. It is kept at
+`results/compute_over_memory/routing/` (15 layers x 128 tokens; the final layer is
+evaluated in a single-token pass and is excluded from sequence statistics). That
+dataset is a workload characterization only: no latency number in the paper is
+derived from it, and it has not been replayed through the harness.
+
 ## 6. Superseded model-claim that this artifact does not support
 
 `LIMITATIONS_AND_FUTURE_WORK.md` previously framed low-rank expert deltas as

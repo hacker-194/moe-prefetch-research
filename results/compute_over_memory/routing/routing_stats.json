@@ -1,0 +1,42 @@
+{
+  "source": "/tmp/probs128.csv",
+  "model": "olmoe-q4_k_m.gguf",
+  "n_layers": 15,
+  "layers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "n_tokens": 128,
+  "layers_excluded_short_pass": [
+    15
+  ],
+  "n_expert": 64,
+  "n_expert_used": 8,
+  "selections": 15360,
+  "count_min": 114,
+  "count_max": 401,
+  "count_mean": 240.0,
+  "z_max_over_uniform": 10.474660782980923,
+  "entropy_bits": 5.948947292041948,
+  "entropy_uniform_bits": 6.0,
+  "consecutive_token_shared_mean": 2.8608923884514437,
+  "consecutive_token_jaccard_mean": 0.24038066337278935,
+  "adjacent_layer_jaccard_mean": 0.07078713697017268,
+  "top1_prob_mean": 0.10247645562557291,
+  "top1_prob_min": 0.0382634178,
+  "top1_prob_max": 0.861795068,
+  "validated_non_uniform": true
+}

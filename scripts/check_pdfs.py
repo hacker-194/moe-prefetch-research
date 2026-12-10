@@ -25,7 +25,7 @@ def check(name: str, condition: bool, failures: list[str]) -> None:
 def main() -> int:
     failures: list[str] = []
     page_counts: dict[str, int] = {}
-    expected = {"main": (5, 10), "workshop": (2, 5), "extabstract": (2, 2)}
+    expected = {"main": (5, 13), "workshop": (2, 5), "extabstract": (2, 2)}
 
     for name, (min_pages, max_pages) in expected.items():
         pdf = LATEX / f"{name}.pdf"
@@ -59,7 +59,7 @@ def main() -> int:
             check("main.pdf documents the separate recheck output", "results/recheck.json" in text, failures)
         if name == "extabstract":
             check("extended abstract fits two pages", page_count == 2, failures)
-            check("extended abstract states no end-to-end inference", "end-to-end MoE inference" in text, failures)
+            check("extended abstract states no end-to-end inference", "no end-to-end MoE" in text, failures)
 
     print("\nPDF page counts: " + ", ".join(f"{name}={count}" for name, count in page_counts.items()))
     print(f"PDF CHECK SUMMARY: {len(failures)} failed")

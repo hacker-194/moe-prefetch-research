@@ -12,8 +12,8 @@ artifact, answers that question directly. The paper is now built on it.
 
 ## Rewritten
 
-- `latex/main.tex` (9 pp, references on p. 9), `latex/workshop.tex` (4 pp),
-  `latex/extabstract.tex` (2 pp).
+- `latex/main.tex` (9 pp including references), `latex/workshop.tex` (4 pp),
+  `latex/extabstract.tex` (2 pp), all in ATC 2027 anonymous review format.
   New title and abstract: demand latency as a function of in-flight prefetch depth and
   demand size. Sections: methodology (io_uring, per-request roles and timestamps, validity
   guards), per-request results, "what a group makespan hides", admission model with the
@@ -47,15 +47,22 @@ artifact, answers that question directly. The paper is now built on it.
 - `results/INVALIDATED.md` section 5 records a failed routing-trace attempt: a llama.cpp
   graph callback captured what it named top-k expert selections, but the captured histogram
   was exactly 16 uses of each of 64 experts per layer, so the buffer was reordered or reused.
-  The dumper was removed rather than shipped, and no paper number uses it.
+  The dumper was removed rather than shipped, and no paper number uses it. A
+  retry that dumped the router's softmax probabilities instead passed validation
+  (probabilities sum to 1, histogram 10.5 sd from uniform, consecutive-token
+  Jaccard 0.24) and is bundled as a workload characterization; the paper's
+  limitations section reports it without deriving any latency number from it.
 
 ## Professional pass
 
 - Removed the rhetorical residue of the previous revision: "the honest summary", "Saturation,
   not linear sharing, is the regime", "not merely imprecise; it answers a different question",
   and the em-dash clause in the size paragraph.
-- Anonymous PDF metadata (title, author, subject, keywords) is now set in all three
-  documents; the build still uses `mlsys2026.sty` as a placeholder until a cycle is chosen.
+- Retargeted all three documents to ACM SIGOPS ATC 2027 (`acmart` v2.22,
+  `[sigplan,10pt,anonymous,review]`, vendored as `latex/acmart.cls` with
+  `ACM-Reference-Format.bst`). Anonymous title block, CCS concepts, keywords, PDF
+  metadata, and line numbering for review. `mlsys2026.sty` and its vendored
+  `fancyhdr.sty` are removed; the placeholder is gone.
 - The conclusion states the route-trace attempt and its failure instead of promising it.
 
 ## Changed
@@ -71,11 +78,14 @@ artifact, answers that question directly. The paper is now built on it.
 
 - `scripts/check_paper.py`: 273 checks, 0 failures, including five depth-budget rows
   recomputed from the raw CSV.
-- `python3 -m unittest discover -s tests`: 38 tests, 1 explicit skip, 0 errors.
+- `python3 -m unittest discover -s tests`: 40 tests, 1 explicit skip, 0 errors
+  (two cover the routing validator, accepting skew and rejecting a uniform
+  assignment).
 - `experiments/compute_over_memory/check_phase1.py`: 11/11.
 - `scripts/verify_all_results.py`: E1–E3 validated, `NOT BUNDLED: 7/7` for E4/DASA replay.
-- `pdflatex` per document: 0 errors, 0 overfull boxes, no undefined citations or
-  references; `main.pdf` 9 pp, `workshop.pdf` 4 pp, `extabstract.pdf` 2 pp.
+- `pdflatex` in ATC format: 0 errors, no undefined citations or references, no
+  overfull hboxes; `main.pdf` 9 pp, `workshop.pdf` 4 pp, `extabstract.pdf` 2 pp.
+  One float page in `main.pdf` is 2.8 pt overfull, which is below visible size.
 
 ## Not changed
 

@@ -137,7 +137,7 @@ def write_latex(run: dict, env: dict) -> list[Path]:
     fig_tex.write_text(
         "\\begin{figure}[t]\n\\centering\n"
         "\\begin{tikzpicture}\n"
-        "\\begin{axis}[width=\\columnwidth,height=0.66\\columnwidth,\n"
+        "\\begin{axis}[width=\\columnwidth,height=0.62\\columnwidth,\n"
         "  xlabel={prefetch depth $q$}, ylabel={4 MiB demand latency (ms)},\n"
         "  xtick={1,2,3,4,5,6,7,8}, xmin=0.7, xmax=8.3, ymin=0,\n"
         "  grid=major, legend style={font=\\footnotesize,at={(0.02,0.98)},anchor=north west}]\n"
@@ -152,6 +152,7 @@ def write_latex(run: dict, env: dict) -> list[Path]:
         "prefetches, 150 samples per point. The lower dotted reference is the solo median in the same "
         "run. Medians are non-monotone at high depth because completion order is not FIFO; the p95 line "
         "is the stable summary.}\n"
+        "\\Description{Line plot of 4 MiB demand latency in milliseconds against in-flight prefetch depth 1 to 8, with separate median and p95 lines and a dotted solo-median reference.}\n"
         "\\label{fig:p1qd}\n\\end{figure}\n"
     )
     return [env_tex, solo_tex, qd_tex, size_tex, budget_tex, fig_tex]

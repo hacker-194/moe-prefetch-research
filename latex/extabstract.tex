@@ -1,28 +1,24 @@
-\documentclass{article}
-\usepackage{amsmath,amssymb,booktabs,siunitx,pgfplots}
+\documentclass[sigplan,10pt,anonymous,review]{acmart}
+\usepackage{amsmath,booktabs,siunitx,pgfplots}
 \pgfplotsset{compat=1.18}
-\usepackage[hidelinks,hypertexnames=false]{hyperref}
-\usepackage{mlsys2026}
 \usepackage{microtype}
 \sisetup{detect-all}
-\ClearShipoutPicture
+\setcopyright{none}
+\setlength{\headheight}{16pt}
+\setlength{\emergencystretch}{3em}
+\acmConference[ATC '27]{ACM SIGOPS Annual Technical Conference}{June 2027}{Rennes, France}
+\acmYear{2027}
 \hypersetup{
   pdftitle={What an In-Flight Prefetch Costs a Demand Read: Per-Request NVMe Measurements for SSD-Resident MoE},
   pdfauthor={Anonymous submission},
   pdfsubject={SSD-resident mixture-of-experts I/O measurement (extended abstract)},
   pdfkeywords={mixture-of-experts, SSD offloading, prefetching, NVMe, io\_uring, I/O contention}
 }
-\def\mlsystitlerunning{Per-Request Prefetch Cost on NVMe}
 \title{What an In-Flight Prefetch Costs a Demand Read:\
 Per-Request NVMe Measurements for SSD-Resident MoE}
 \author{Anonymous submission}
-\date{}
-\ifdefined\pdfinfoomitdate \pdfinfoomitdate=1 \fi
+\affiliation{\institution{Anonymous}\country{}}
 \begin{document}
-\twocolumn[
-\mlsystitle{What an In-Flight Prefetch Costs a Demand Read: Per-Request NVMe Measurements for SSD-Resident MoE}
-{\centering\small Anonymous submission\par}
-\vskip 0.1in
 \begin{abstract}
 We measure what a speculative SSD read costs the demand read it races. Using \texttt{io\_uring} with
 \texttt{O\_DIRECT} and 4 KiB alignment on a Lexar 512 GB NVMe SSD, we record 10,400 requests, each
@@ -36,8 +32,8 @@ flat aggregate throughput; per-request timing shows the demand completing 6.2$\t
 that group proxy implies. The result is one device and one host, with synthetic reads and no
 end-to-end MoE inference.
 \end{abstract}
-\vskip 0.2in]
-\chead{\small\bf Per-Request Prefetch Cost on NVMe}
+\keywords{Mixture-of-Experts, SSD offloading, prefetching, I/O contention, NVMe, io\_uring}
+\maketitle
 
 \section{Problem and contribution}
 SSD offloading makes large MoE expert pools accessible under limited device memory, but speculative

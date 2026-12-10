@@ -73,13 +73,27 @@ decision outputs are **not bundled**; no replay result is claimed.
 
 ## Paper
 
-`latex/main.tex` (8 pp), `latex/workshop.tex` (4 pp), and `latex/extabstract.tex` (2 pp)
-are built on the P1 per-request dataset. Tables `latex/generated/p1_env.tex`,
-`p1_solo.tex`, `p1_qd.tex`, `p1_size.tex` are generated from
+`latex/main.tex` (9 pp including references), `latex/workshop.tex` (4 pp), and
+`latex/extabstract.tex` (2 pp) are built on the P1 per-request dataset in ATC 2027
+anonymous review format (`acmart` v2.22, vendored in `latex/`). Tables
+`latex/generated/p1_env.tex`, `p1_solo.tex`, `p1_qd.tex`, `p1_size.tex`,
+`p1_budget.tex` and `p1_figure.tex` are generated from
 `results/compute_over_memory/phase1/run_*.json` by `report_phase1.py`;
 `scripts/check_paper.py` recomputes every row from the raw 10,400-row CSV.
 The E1 equal-size pair protocol appears only as a contrast. No E2/E3/E4/DASA
 result is quoted in the paper.
+
+## Routing trace (workload characterization, not contention evidence)
+
+`results/compute_over_memory/routing/` holds OLMoE-1B-7B router probabilities for
+128 tokens over 15 layers (122,880 rows), captured with
+`experiments/compute_over_memory/moe_probe.cpp` and validated by
+`analyze_routing.py`: per-token probabilities sum to 1, the expert histogram is
+non-uniform (max 401 vs mean 240 selections, 10.5 sd over uniform), top-1
+probability averages 0.102, consecutive tokens share 2.86 of 8 experts (Jaccard
+0.24), and adjacent layers share 1.00. A first capture from the top-k tensor was
+rejected and is recorded in `results/INVALIDATED.md` §5. The trace has **not** been
+replayed through the io_uring harness, so it supports no latency claim.
 
 ## Compute-over-memory study
 

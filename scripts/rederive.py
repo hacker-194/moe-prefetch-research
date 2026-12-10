@@ -311,6 +311,7 @@ def figure_file(curve: ContentionCurve) -> None:
         "\\includegraphics[width=0.485\\textwidth]{figures/payload_inflation_dec09.png}\\hfill\n"
         "\\includegraphics[width=0.485\\textwidth]{figures/concurrent_readers_throughput_dec09.png}\n"
         "\\caption{Fresh December 9, 2026 NVMe measurements. Left: pair-group-makespan / solo-median ratio by payload; error bars show percentile-bootstrap intervals for the ratio of separately resampled medians. Right: aggregate throughput versus concurrent blocking application reader count for six fixed chunk sizes. The reader count is not NVMe hardware queue depth.}\n"
+        "\\Description{Two side-by-side plots of the December 9 pair measurements: the group-makespan to solo-median ratio by payload, and aggregate throughput versus concurrent application reader count.}\n"
         "\\label{fig:fresh-measurements}\n\\end{figure*}\n",
         encoding="utf-8",
     )

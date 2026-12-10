@@ -16,11 +16,16 @@ compute-over-memory study (io_uring bench, OLMoE baseline, low-rank analysis).
 
 ## Manuscripts and submission status
 
-The three manuscripts build from `latex/` with `mlsys2026.sty` and carry anonymous
-author metadata plus PDF title/keyword metadata. No conference cycle has been
-fixed, so the style file is a placeholder: swapping it, the `\mlsystitle` call and
-the bibliography style is the whole retargeting step. The submission is anonymous
-and has no DOI; the repository has no remote configured.
+The submission target is **ACM SIGOPS ATC 2027** (ACM SIGOPS Annual Technical
+Conference, Rennes, France, 28 June – 1 July 2027; full paper deadline 19 January
+2027, AoE; long papers up to 12 pages excluding references). All three documents
+build with the vendored `latex/acmart.cls` (v2.22, 2026-11-24) in
+`[sigplan,10pt,anonymous,review]` mode, `latex/ACM-Reference-Format.bst`, no
+copyright block, and anonymous title/author metadata. Review mode prints line
+numbers, as the call recommends. The main paper is 9 pages including references,
+inside the 12-page budget; `workshop.tex` (4 pp) and `extabstract.tex` (2 pp) are
+condensed derivatives of the same measurement, not separate submissions. The
+repository has no remote configured and the submission has no DOI.
 
 ## Quick start and verification
 
@@ -56,7 +61,7 @@ or prove causality/generalization.
 | DASA replay outputs | **NOT BUNDLED** | `results/INVALIDATED.md` |
 | Compute-over-memory study | 4 phases run; Gate 3 hypothesis falsified | `results/compute_over_memory/FINAL_REPORT.md` |
 | Paper tables | Generated from run JSON; rows re-derived from raw CSV by the checker | `latex/generated/p1_*.tex` |
-| Real MoE routing traces | Attempted; capture failed validation, not used | `results/INVALIDATED.md` §5 |
+| Real MoE routing traces | 15 layers × 128 tokens captured and validated (non-uniform, 5.95 bits, Jaccard 0.24); replayed nowhere yet | `results/compute_over_memory/routing/` |
 
 ## Experiment 1 — December 9 NVMe characterization
 
