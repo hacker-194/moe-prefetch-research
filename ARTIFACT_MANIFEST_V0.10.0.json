@@ -1,7 +1,7 @@
 {
   "version": "0.10.0",
   "date": "2026-12-10",
-  "generated_utc": "2026-12-10T04:55:04Z",
+  "generated_utc": "2026-12-10T04:59:28Z",
   "artifact_boundary": {
     "present": [
       "E1/E2/E3 raw data and analyses",
@@ -28,7 +28,7 @@
     ],
     "ledger": "results/INVALIDATED.md"
   },
-  "file_count": 159,
+  "file_count": 160,
   "files": [
     {
       "path": ".gitignore",
@@ -132,8 +132,8 @@
     },
     {
       "path": "experiments/compute_over_memory/report_phase1.py",
-      "size_bytes": 10943,
-      "sha256": "5e76e900a108ad5393db651943f386d3697e5d6a7fe88074997bcde568af5b29"
+      "size_bytes": 12440,
+      "sha256": "52debb79e47a000d9cb16056b8665a7439ad226825dfd76590b6520dc34302ee"
     },
     {
       "path": "experiments/compute_over_memory/run_phase1.py",
@@ -173,7 +173,7 @@
     {
       "path": "latex/extabstract.log",
       "size_bytes": 38344,
-      "sha256": "3a98760327cf5dac6bc9ab672b8598fb6f0ce564840b9804e67358d5714acb67"
+      "sha256": "0590525668bdd4f9fefb5f9c3d543e1aff4a7fd7a9e2657802989a72de8e5154"
     },
     {
       "path": "latex/extabstract.out",
@@ -183,7 +183,7 @@
     {
       "path": "latex/extabstract.pdf",
       "size_bytes": 115899,
-      "sha256": "5b33b239832007465bc72b57319f84f0af1802af7524514fa74b5988b1f721c2"
+      "sha256": "f91f6845bf11ac5f4353c51b1350172e218a78404d6f4da77b79b230c64b09cc"
     },
     {
       "path": "latex/extabstract.tex",
@@ -241,6 +241,11 @@
       "sha256": "0c034ee2a8149157cbc9eb0baf8acc18f04307a1508804c8ce99d08f5fd3feaa"
     },
     {
+      "path": "latex/generated/p1_figure.tex",
+      "size_bytes": 1034,
+      "sha256": "0e0b3e3199bf85c831372ebbc5e6eb6097a6c026d523666e0868b712852a4cee"
+    },
+    {
       "path": "latex/generated/p1_qd.tex",
       "size_bytes": 1105,
       "sha256": "d0b9ef75d3b54547eae2e1257100dbc6d2dd20bccee031946e2f2f4fcedb7d53"
@@ -267,8 +272,8 @@
     },
     {
       "path": "latex/main.aux",
-      "size_bytes": 6220,
-      "sha256": "aacf29dae34da0effada19b426edcf54d9849b071e0452b64c8b3309407a87e5"
+      "size_bytes": 6550,
+      "sha256": "7d8e8e9eceeeb5cc97e0b4a0f338a419d0b89ad43d8ecb21d3fc65c3c955c32e"
     },
     {
       "path": "latex/main.bbl",
@@ -282,8 +287,8 @@
     },
     {
       "path": "latex/main.log",
-      "size_bytes": 41220,
-      "sha256": "1199201e2b45f24aa38c53885b951422b190fd1d896561f75226c02f326d7d0f"
+      "size_bytes": 41106,
+      "sha256": "3409e1ebb63aa14099372e114f5c727c95856f3cf7702b2e6e24b550b1ac5a8e"
     },
     {
       "path": "latex/main.out",
@@ -292,13 +297,13 @@
     },
     {
       "path": "latex/main.pdf",
-      "size_bytes": 402725,
-      "sha256": "e162abcbe8bebc7b6745a34e2aa19e32d34720cfc81e49d85571225b6ed75acc"
+      "size_bytes": 406241,
+      "sha256": "3d0a983efeb0eab98f6773498d466bb9a503b86536a58e236dd51475ee0170df"
     },
     {
       "path": "latex/main.tex",
-      "size_bytes": 27916,
-      "sha256": "9e649002cc4f83bf4810384dff6e6119ead7b0596828d8875a936508c2705827"
+      "size_bytes": 27971,
+      "sha256": "2feb4e9bd98caebfd5fa29de7038fa38681aefc83b5296d23763850fa6db4ac2"
     },
     {
       "path": "latex/mlsys2026.sty",
@@ -318,7 +323,7 @@
     {
       "path": "latex/workshop.log",
       "size_bytes": 39608,
-      "sha256": "60e0b234a2db482fe00d0a209405c7c5f702cafdf43ec5acb855f13885946104"
+      "sha256": "8914524a40ca06f9cdba96d58791a08a42e114b536db325629bc9284a8378221"
     },
     {
       "path": "latex/workshop.out",
@@ -328,7 +333,7 @@
     {
       "path": "latex/workshop.pdf",
       "size_bytes": 163976,
-      "sha256": "27fe7ff367bb15a8a81fafda456889ca8144ec9138d4cc299c38afbd4d90ebf5"
+      "sha256": "b853965412d704f11978bbcfda4b68c960949fcb569b018d6ead80a1d4c12577"
     },
     {
       "path": "latex/workshop.tex",

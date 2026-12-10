@@ -184,7 +184,7 @@ PCIe 3.0 $\times$4. The 16 MiB tail is visible in the p99 of 8.417 ms against a 
 These solo numbers are the denominator for every inflation factor that follows.
 
 \paragraph{Inflation versus in-flight prefetch count.}
-Table~\ref{tab:p1qd} is the central measurement. Each row holds the demand payload at 4 MiB, issues
+Table~\ref{tab:p1qd} and Figure~\ref{fig:p1qd} are the central measurement. Each row holds the demand payload at 4 MiB, issues
 $q$ prefetches of 16 MiB each, and reports the demand read's own latency distribution. The median
 demand completion grows from 4.87 ms at $q=1$ to 26.16 ms at $q=5$, with the p95 reaching 29.42 ms;
 at $q=8$ the median is 24.22 ms and the p95 is 42.80 ms. Against the solo median of 1.956 ms, that
@@ -199,6 +199,7 @@ summary of the cost at high concurrency. Second, the penalty is not proportional
 prefetches: doubling $q$ from one to two costs 2.30$\times$ more demand latency, while doubling from
 four to eight costs 1.23$\times$ at the median but 1.91$\times$ at p95. Saturation, not linear
 sharing, is the regime.
+\input{generated/p1_figure}
 
 \paragraph{Demand-size sensitivity.}
 Table~\ref{tab:p1size} fixes $q=4$ and varies the demand payload. Absolute medians are similar
@@ -440,9 +441,6 @@ policy replay; those components are absent rather than stubbed, and the invalida
 each missing path so that no reader mistakes one for a result. No number in this paper depends on
 them.
 
-\bibliographystyle{plainnat}
-\bibliography{references}
-
 \section{Conclusion}
 
 An in-flight prefetch is not free to the demand read that follows it. On one consumer NVMe, a 4 MiB
@@ -459,4 +457,7 @@ The next measurement is a route-traced workload: replay real OLMoE or Mixtral ro
 through this harness so that request sizes, repetition, and prefetch lead times match a model's
 access pattern. That requires a graph-execution callback in the inference runtime, which is the
 step we have not taken.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
 \end{document}

@@ -1,0 +1,17 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth,height=0.66\columnwidth,
+  xlabel={prefetch depth $q$}, ylabel={4 MiB demand latency (ms)},
+  xtick={1,2,3,4,5,6,7,8}, xmin=0.7, xmax=8.3, ymin=0,
+  grid=major, legend style={font=\footnotesize,at={(0.02,0.98)},anchor=north west}]
+\addplot[mark=*,thick] coordinates {(1,4.87) (2,11.23) (3,16.11) (4,19.68) (5,26.16) (6,21.64) (7,35.19) (8,24.22)};
+\addlegendentry{median}
+\addplot[mark=square*,thick,dashed] coordinates {(1,7.10) (2,12.64) (3,17.53) (4,22.40) (5,29.42) (6,33.58) (7,38.85) (8,42.80)};
+\addlegendentry{p95}
+\addplot[black,dotted,forget plot] coordinates {(0.7,1.96) (8.3,1.96)};
+\end{axis}
+\end{tikzpicture}
+\caption{Demand read latency versus in-flight prefetch depth, 4 MiB demand with 16 MiB prefetches, 150 samples per point. The lower dotted reference is the solo median in the same run. Medians are non-monotone at high depth because completion order is not FIFO; the p95 line is the stable summary.}
+\label{fig:p1qd}
+\end{figure}

@@ -106,7 +106,32 @@ def write_latex(run: dict, env: dict) -> list[Path]:
                      f"{v['inflation_p50']:.2f}$\\times$ \\\\")
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
     size_tex.write_text("\n".join(lines) + "\n")
-    return [env_tex, solo_tex, qd_tex, size_tex]
+
+    fig_tex = TEX / "p1_figure.tex"
+    sweep = sorted(run["qd_sweep"].values(), key=lambda x: x["qd"])
+    p50 = " ".join(f"({v['qd']},{v['demand']['p50_ms']:.2f})" for v in sweep)
+    p95 = " ".join(f"({v['qd']},{v['demand']['p95_ms']:.2f})" for v in sweep)
+    solo_p50 = run["solo"]["d4194304"]["demand"]["p50_ms"]
+    fig_tex.write_text(
+        "\\begin{figure}[t]\n\\centering\n"
+        "\\begin{tikzpicture}\n"
+        "\\begin{axis}[width=\\columnwidth,height=0.66\\columnwidth,\n"
+        "  xlabel={prefetch depth $q$}, ylabel={4 MiB demand latency (ms)},\n"
+        "  xtick={1,2,3,4,5,6,7,8}, xmin=0.7, xmax=8.3, ymin=0,\n"
+        "  grid=major, legend style={font=\\footnotesize,at={(0.02,0.98)},anchor=north west}]\n"
+        f"\\addplot[mark=*,thick] coordinates {{{p50}}};\n"
+        "\\addlegendentry{median}\n"
+        f"\\addplot[mark=square*,thick,dashed] coordinates {{{p95}}};\n"
+        "\\addlegendentry{p95}\n"
+        f"\\addplot[black,dotted,forget plot] coordinates {{(0.7,{solo_p50:.2f}) (8.3,{solo_p50:.2f})}};\n"
+        "\\end{axis}\n\\end{tikzpicture}\n"
+        "\\caption{Demand read latency versus in-flight prefetch depth, 4 MiB demand with 16 MiB "
+        "prefetches, 150 samples per point. The lower dotted reference is the solo median in the same "
+        "run. Medians are non-monotone at high depth because completion order is not FIFO; the p95 line "
+        "is the stable summary.}\n"
+        "\\label{fig:p1qd}\n\\end{figure}\n"
+    )
+    return [env_tex, solo_tex, qd_tex, size_tex, fig_tex]
 
 
 def main() -> int:
