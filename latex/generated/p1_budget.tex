@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Largest measured prefetch depth whose demand inflation stays within a latency budget, for a 4 MiB demand behind 16 MiB prefetches (Table~\ref{tab:p1qd}). ``none'' means no measured depth satisfies the budget. The two columns agree up to a 10$\times$ budget and diverge above it: sizing depth on medians admits more prefetches than the p95 supports.}
+\label{tab:p1budget}
+\begin{tabular}{rrr}
+\toprule
+Budget ($\times$ solo) & Max $q$ (median) & Max $q$ (p95) \\
+\midrule
+3$\times$ & 1 & none \\
+5$\times$ & 1 & 1 \\
+10$\times$ & 3 & 3 \\
+15$\times$ & 8 & 5 \\
+20$\times$ & 8 & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}

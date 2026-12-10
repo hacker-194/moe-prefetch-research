@@ -11,6 +11,12 @@
 \usepackage{array}
 \sisetup{detect-all}
 \ClearShipoutPicture
+\hypersetup{
+  pdftitle={What an In-Flight Prefetch Costs a Demand Read: Per-Request NVMe Measurements for SSD-Resident MoE},
+  pdfauthor={Anonymous submission},
+  pdfsubject={SSD-resident mixture-of-experts I/O measurement},
+  pdfkeywords={mixture-of-experts, SSD offloading, prefetching, NVMe, io\_uring, I/O contention}
+}
 
 \setcounter{topnumber}{4}
 \setcounter{bottomnumber}{2}
@@ -46,7 +52,7 @@ demand takes 13.96 ms at the median, 31.35$\times$ its solo time. A separate 30-
 pair protocol on the same drive reports a 1.952$\times$ group-makespan ratio at 4 MiB and would
 suggest that concurrency costs little; per-request records show a 10$\times$ demand delay that a
 group average cannot expose, and the pair-makespan proxy understates the demand latency by
-6.2$\times$ at the same concurrency. We keep the two protocols separate and change no measurement.
+6.2$\times$ at the same concurrency. The two protocols are reported separately; neither is used to rescale the other.
 The study covers one device and one host, uses synthetic reads rather than model execution, and
 includes no end-to-end MoE inference.
 \end{abstract}
@@ -194,16 +200,16 @@ Two features of this table matter for how the numbers should be quoted. First, t
 monotone in $q$: $q=6$ (21.64 ms) is below $q=5$ (26.16 ms) and $q=8$ (24.22 ms) is below $q=7$
 (35.19 ms), while p95 rises from 29.42 ms to 42.80 ms over the same interval. With twelve hardware
 threads, four outstanding demand completions, and eight prefetch queues per cycle, completion order
-is not first-in-first-out, and the median is scheduling-sensitive. The p95 column is the honest
+is not first-in-first-out, and the median is scheduling-sensitive. The p95 column is the stable
 summary of the cost at high concurrency. Second, the penalty is not proportional to the number of
 prefetches: doubling $q$ from one to two costs 2.30$\times$ more demand latency, while doubling from
-four to eight costs 1.23$\times$ at the median but 1.91$\times$ at p95. Saturation, not linear
-sharing, is the regime.
+four to eight costs 1.23$\times$ at the median but 1.91$\times$ at p95. The penalty saturates
+rather than scaling with the number of prefetches.
 \input{generated/p1_figure}
 
 \paragraph{Demand-size sensitivity.}
 Table~\ref{tab:p1size} fixes $q=4$ and varies the demand payload. Absolute medians are similar
-across sizes --- 13.96 ms at 256 KiB, 20.42 ms at 1 MiB, 14.16 ms at 4 MiB, 24.74 ms at 16 MiB ---
+across sizes (13.96 ms at 256 KiB, 20.42 ms at 1 MiB, 14.16 ms at 4 MiB, 24.74 ms at 16 MiB)
 because behind four 16 MiB prefetches the demand waits on the same queue regardless of how much
 data it wants. Relative damage is therefore inverted: the 256 KiB demand pays 31.35$\times$ its solo
 median, the 1 MiB demand 25.41$\times$, the 4 MiB demand 7.24$\times$, and the 16 MiB demand
@@ -238,9 +244,8 @@ The per-request data says something the makespan cannot. At 4 MiB the pair makes
 reports the time until the \emph{slower of two equal} reads finishes, and with equal payloads that
 time is bounded by roughly twice the solo time. A demand read is not one of two equal reads: it is
 smaller than the prefetches in front of it, it is issued later, and it is the read whose completion
-the inference engine is waiting on. The group statistic is therefore not merely imprecise here; it
-answers a different question, and it understates the demand latency by 6.2$\times$ at this
-configuration.
+the inference engine is waiting on. The group statistic therefore answers a different question, and
+it understates the demand latency by 6.2$\times$ at this configuration.
 
 \input{generated/queue_depth}
 \input{generated/protocol_compare}
@@ -318,6 +323,19 @@ $\rho$ passes Equation~\ref{eq:demand} only if $I(x,q)\le\rho$; at $q=4$ and $x=
 factor is 10.06, so a design with less than an order of magnitude of slack in
 Equation~\ref{eq:admit} is not safe against its own prefetches.
 
+\paragraph{A depth budget from the measured table.}
+Table~\ref{tab:p1budget} inverts Table~\ref{tab:p1qd}: for a latency budget expressed as a multiple
+of the solo time, it reports the largest measured depth whose demand inflation stays inside that
+budget. It is a lookup over measured rows, not a fitted rule. The median and p95 columns agree up
+to a $10\times$ budget and diverge above it, so a design that admits prefetch depth from median
+latency will keep more prefetches in flight than its own tail supports. The budget is also payload
+dependent: at $q=4$ a 256 KiB demand needs $31.35\times$ its solo median while a 16 MiB demand
+needs $3.63\times$, so a router that touches many small experts cannot use the depth that a
+large-payload design can. Both statements follow from the same measured table and are the practical
+form of the result: prefetch depth is a latency budget per demand size, not a free concurrency
+knob.
+\input{generated/p1_budget}
+
 \paragraph{Throughput accounting.}
 For any symmetric two-read configuration, define
 \begin{equation}
@@ -365,7 +383,7 @@ The data characterize one Lexar consumer NVMe in one laptop. No second SSD, seco
 filesystem, other kernel, or multi-drive array was evaluated. The governor was \texttt{powersave}
 and unpinned, swap was in use, and SMART counters were unreadable; background load and thermal
 state are uncontrolled. The 39\% between-run difference reported in Section~\ref{sec:results} is the
-honest reproducibility of a high-concurrency median on this host.
+run-to-run reproducibility of a high-concurrency median on this host.
 
 \paragraph{Userspace timestamps.}
 Latency is measured around \texttt{io\_uring\_submit} and completion-queue observation. It includes
@@ -455,8 +473,12 @@ avoid failing open.
 
 The next measurement is a route-traced workload: replay real OLMoE or Mixtral routing decisions
 through this harness so that request sizes, repetition, and prefetch lead times match a model's
-access pattern. That requires a graph-execution callback in the inference runtime, which is the
-step we have not taken.
+access pattern. We attempted it and do not report the result. A graph-execution callback that names
+the router's top-$k$ tensor in the runtime captured 128 tokens over 16 layers, but the captured
+distribution used each of the 64 experts exactly 16 times per layer, which no learned router
+produces; the capture reads a reordered or reused buffer rather than the router output. The attempt
+and its evidence are recorded in the artifact's invalidation ledger, and no routing claim in this
+paper depends on it.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

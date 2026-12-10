@@ -53,7 +53,32 @@ The E2 and E3 **raw datasets and analyses** are present; only their measurement
 source code is missing. E4 and DASA replay are unsupported by any file here, so no
 E4 or DASA-replay number may be quoted from this artifact.
 
-## 5. Superseded model-claim that this artifact does not support
+## 5. Routing-trace capture — attempted, failed validation, not reported
+
+A route-traced workload (replay real OLMoE routing through the io_uring harness)
+was attempted on 2026-12-10. A graph-execution callback named the runtime's
+top-$k$ expert tensor and a small standalone dumper captured 128 tokens over 16
+layers of `olmoe-q4_k_m.gguf` (15,368 rows) from a 20,000-byte wiki.test.raw
+prompt.
+
+The capture is **not evidence** and no number in the paper uses it. Reasons:
+
+- The per-layer expert histogram was exactly 16 uses for each of the 64 experts
+  across 128 tokens (1024 selections = 64 x 16). A learned router does not produce
+  a perfectly balanced assignment; the tensor read is a reordered or reused
+  buffer, not the router output.
+- Repeated identical runs reproduced that histogram exactly, so the artifact is
+  deterministic and plausible-looking, which is precisely why it must be
+  rejected rather than averaged.
+- The 64-token variant matched the 128-token variant on 91.3% of cells, so
+  partial agreement between runs is not by itself a validity check.
+
+The dumper source and binary were removed from the artifact instead of shipped
+unvalidated. Any future route-traced workload must first demonstrate a
+non-uniform expert histogram and stability across batch sizes before its
+latency numbers may be quoted.
+
+## 6. Superseded model-claim that this artifact does not support
 
 `LIMITATIONS_AND_FUTURE_WORK.md` previously framed low-rank expert deltas as
 promising future work. The v0.9.0 compute-over-memory study measured the actual

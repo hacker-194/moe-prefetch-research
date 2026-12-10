@@ -107,8 +107,30 @@ def write_latex(run: dict, env: dict) -> list[Path]:
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
     size_tex.write_text("\n".join(lines) + "\n")
 
-    fig_tex = TEX / "p1_figure.tex"
+    budget_tex = TEX / "p1_budget.tex"
     sweep = sorted(run["qd_sweep"].values(), key=lambda x: x["qd"])
+
+    def cap(key: str, budget: float) -> str:
+        ok = [v["qd"] for v in sweep if v[key] <= budget]
+        return str(max(ok)) if ok else "none"
+
+    budgets = [3, 5, 10, 15, 20]
+    lines = [
+        "\\begin{table}[t]", "\\centering", "\\small",
+        "\\caption{Largest measured prefetch depth whose demand inflation stays within a latency "
+        "budget, for a 4 MiB demand behind 16 MiB prefetches (Table~\\ref{tab:p1qd}). ``none'' means no "
+        "measured depth satisfies the budget. The two columns agree up to a 10$\\times$ budget and "
+        "diverge above it: sizing depth on medians admits more prefetches than the p95 supports.}",
+        "\\label{tab:p1budget}",
+        "\\begin{tabular}{rrr}", "\\toprule",
+        "Budget ($\\times$ solo) & Max $q$ (median) & Max $q$ (p95) \\\\", "\\midrule",
+    ]
+    for b in budgets:
+        lines.append(f"{b}$\\times$ & {cap('inflation_p50', b)} & {cap('inflation_p95', b)} \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    budget_tex.write_text("\n".join(lines) + "\n")
+
+    fig_tex = TEX / "p1_figure.tex"
     p50 = " ".join(f"({v['qd']},{v['demand']['p50_ms']:.2f})" for v in sweep)
     p95 = " ".join(f"({v['qd']},{v['demand']['p95_ms']:.2f})" for v in sweep)
     solo_p50 = run["solo"]["d4194304"]["demand"]["p50_ms"]
@@ -132,7 +154,7 @@ def write_latex(run: dict, env: dict) -> list[Path]:
         "is the stable summary.}\n"
         "\\label{fig:p1qd}\n\\end{figure}\n"
     )
-    return [env_tex, solo_tex, qd_tex, size_tex, fig_tex]
+    return [env_tex, solo_tex, qd_tex, size_tex, budget_tex, fig_tex]
 
 
 def main() -> int:

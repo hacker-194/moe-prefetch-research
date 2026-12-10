@@ -14,6 +14,14 @@ compute-over-memory study (io_uring bench, OLMoE baseline, low-rank analysis).
 
 > **Artifact boundary (v0.10.0).** The E2/E3 **measurement harnesses**, all **Experiment 4 code and datasets**, and all **DASA replay outputs** that earlier release notes describe are **not present in this artifact**. Their absence is recorded item by item in [`results/INVALIDATED.md`](results/INVALIDATED.md); no E4 or DASA-replay number may be quoted from this repository. What is present: E1/E2/E3 raw data and analyses, the paper, `moe_offload/dasa.py`, and the new compute-over-memory study.
 
+## Manuscripts and submission status
+
+The three manuscripts build from `latex/` with `mlsys2026.sty` and carry anonymous
+author metadata plus PDF title/keyword metadata. No conference cycle has been
+fixed, so the style file is a placeholder: swapping it, the `\mlsystitle` call and
+the bibliography style is the whole retargeting step. The submission is anonymous
+and has no DOI; the repository has no remote configured.
+
 ## Quick start and verification
 
 Requirements: Python 3.10+ with `numpy`/`scipy`/`torch` for the new phase 3 analysis;
@@ -36,7 +44,7 @@ or prove causality/generalization.
 
 | Component | Status | Evidence |
 |---|---|---|
-| Full paper | 8-page per-request contention paper; sources build | `latex/main.pdf`, `latex/main.tex` |
+| Full paper | 9-page per-request contention paper (references on p. 9); sources build | `latex/main.pdf`, `latex/main.tex` |
 | Workshop paper / ext. abstract | 4-page / 2-page condensed versions | `latex/workshop.pdf`, `latex/extabstract.pdf` |
 | Per-request io_uring dataset | 10,400 demand/prefetch records, 11/11 gate checks | `results/compute_over_memory/phase1/` |
 | E1 NVMe characterization | Collected on one Lexar 512 GB NVMe | `results/contention_measured.json` |
@@ -48,7 +56,7 @@ or prove causality/generalization.
 | DASA replay outputs | **NOT BUNDLED** | `results/INVALIDATED.md` |
 | Compute-over-memory study | 4 phases run; Gate 3 hypothesis falsified | `results/compute_over_memory/FINAL_REPORT.md` |
 | Paper tables | Generated from run JSON; rows re-derived from raw CSV by the checker | `latex/generated/p1_*.tex` |
-| Real MoE routing traces | Not captured (graph is symbolic) | `results/compute_over_memory/FINAL_REPORT.md` |
+| Real MoE routing traces | Attempted; capture failed validation, not used | `results/INVALIDATED.md` §5 |
 
 ## Experiment 1 — December 9 NVMe characterization
 

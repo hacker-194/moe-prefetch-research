@@ -257,15 +257,25 @@ def main() -> int:
             expected = (f"{label} & {pctl(latin, 50):.3f} & {pctl(latin, 95):.3f} & "
                         f"{pctl(latin, 99):.3f} & {nbytes / (pctl(latin, 50) / 1e3) / 1e9:.2f}")
             check(f"solo table row recomputed from raw log: {label}", expected in solo_table, expected)
+        q_infl: dict[int, dict[str, float]] = {}
         for tag in sorted(t for t, role in by_tag if role == "demand" and t.startswith("qd_")):
             latin = by_tag[(tag, "demand")]
             q = int(next(r["qd"] for r in log_rows if r["tag"] == tag))
             infl50 = pctl(latin, 50) / solo_p50[4 * 1 << 20]
             infl95 = pctl(latin, 95) / solo_p95[4 * 1 << 20]
+            q_infl[q] = {"p50": infl50, "p95": infl95}
             expected = (f"{q} & {len(by_tag[(tag, 'prefetch')])} & {pctl(latin, 50):.2f} & "
                         f"{pctl(latin, 95):.2f} & {pctl(latin, 99):.2f} & {infl50:.2f}$\\times$ & "
                         f"{infl95:.2f}$\\times$")
             check(f"qd table row recomputed from raw log: q={q}", expected in qd_table, expected)
+        budget_table = (GEN / "p1_budget.tex").read_text(encoding="utf-8")
+        for budget in (3, 5, 10, 15, 20):
+            caps = []
+            for key in ("p50", "p95"):
+                within = [q for q, infl in q_infl.items() if infl[key] <= budget]
+                caps.append(str(max(within)) if within else "none")
+            expected = f"{budget}$\\times$ & {caps[0]} & {caps[1]}"
+            check(f"depth-budget row recomputed from raw log: {budget}x", expected in budget_table, expected)
         for tag in sorted(t for t, role in by_tag if role == "demand" and t.startswith("size_")):
             latin = by_tag[(tag, "demand")]
             nbytes = sizes[tag]
@@ -280,7 +290,8 @@ def main() -> int:
         check("paper quantifies how far the pair proxy understates demand latency", "6.2$\\times$" in paper_tex)
         check("paper inputs the generated per-request tables",
               all(name in paper_tex for name in ("generated/p1_env", "generated/p1_solo",
-                                                 "generated/p1_qd", "generated/p1_size")))
+                                                 "generated/p1_qd", "generated/p1_size",
+                                                 "generated/p1_budget")))
 
     print("\n2. Independent recomputation of the admission table")
     boundary_records = derived["boundary"]["models"]
