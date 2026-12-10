@@ -1,0 +1,238 @@
+{
+  "phase": 3,
+  "generated_utc": "2026-12-10T03:29:40Z",
+  "source": "/home/anjal/olmoe_experts",
+  "layers": 16,
+  "experts_per_layer": 64,
+  "sampled_experts": [
+    0,
+    16,
+    32,
+    48
+  ],
+  "matrices": [
+    "gate",
+    "up",
+    "down"
+  ],
+  "decoding": {
+    "format": "int8 tensor holding two 4-bit two's-complement values per byte",
+    "scale": "one scalar per expert",
+    "verified_against_fp32_checkpoint": false,
+    "evidence": "nibble histogram is {0: 83%, 1: 8.4%, 15: 8.5%}; offset-8 decoding would place 83% of weights at -8*scale, which is not a weight distribution"
+  },
+  "base_definition": "layer-wise mean over all 64 experts (shared W_base)",
+  "rank_error": {
+    "16": {
+      "n": 192,
+      "mean_rel_fro_err": 0.96432686673647,
+      "median_rel_fro_err": 0.9678486062768167,
+      "p95_rel_fro_err": 0.9746019952192775,
+      "worst_rel_fro_err": 0.9752943461375361,
+      "delta_bytes_fp16_per_expert": 294912
+    },
+    "32": {
+      "n": 192,
+      "mean_rel_fro_err": 0.9371912485987567,
+      "median_rel_fro_err": 0.9416494575082983,
+      "p95_rel_fro_err": 0.9509295033257606,
+      "worst_rel_fro_err": 0.9519322732879876,
+      "delta_bytes_fp16_per_expert": 589824
+    },
+    "64": {
+      "n": 192,
+      "mean_rel_fro_err": 0.8886488716976313,
+      "median_rel_fro_err": 0.8942520769614866,
+      "p95_rel_fro_err": 0.9063327235329938,
+      "worst_rel_fro_err": 0.9075643372603693,
+      "delta_bytes_fp16_per_expert": 1179648
+    },
+    "128": {
+      "n": 192,
+      "mean_rel_fro_err": 0.8025792045304002,
+      "median_rel_fro_err": 0.8093483716034893,
+      "p95_rel_fro_err": 0.8237873359140168,
+      "worst_rel_fro_err": 0.825726168885405,
+      "delta_bytes_fp16_per_expert": 2359296
+    }
+  },
+  "per_layer_bytes": [
+    {
+      "layer": 0,
+      "mean_expert_bytes_fp16": 12582912,
+      "full_expert_bytes_4bit": 3145728,
+      "rank_bytes_fp16": {
+        "16": 294912,
+        "32": 589824,
+        "64": 1179648,
+        "128": 2359296
+      }
+    },
+    {
+      "layer": 1,
+      "mean_expert_bytes_fp16": 12582912,
+      "full_expert_bytes_4bit": 3145728,
+      "rank_bytes_fp16": {
+        "16": 294912,
+        "32": 589824,
+        "64": 1179648,
+        "128": 2359296
+      }
+    },
+    {
+      "layer": 2,
+      "mean_expert_bytes_fp16": 12582912,
+      "full_expert_bytes_4bit": 3145728,
+      "rank_bytes_fp16": {
+        "16": 294912,
+        "32": 589824,
+        "64": 1179648,
+        "128": 2359296
+      }
+    },
+    {
+      "layer": 3,
+      "mean_expert_bytes_fp16": 12582912,
+      "full_expert_bytes_4bit": 3145728,
+      "rank_bytes_fp16": {
+        "16": 294912,
+        "32": 589824,
+        "64": 1179648,
+        "128": 2359296
+      }
+    },
+    {
+      "layer": 4,
+      "mean_expert_bytes_fp16": 12582912,
+      "full_expert_bytes_4bit": 3145728,
+      "rank_bytes_fp16": {
+        "16": 294912,
+        "32": 589824,
+        "64": 1179648,
+        "128": 2359296
+      }
+    },
+    {
+      "layer": 5,
+      "mean_expert_bytes_fp16": 12582912,
+      "full_expert_bytes_4bit": 3145728,
+      "rank_bytes_fp16": {
+        "16": 294912,
+        "32": 589824,
+        "64": 1179648,
+        "128": 2359296
+      }
+    },
+    {
+      "layer": 6,
+      "mean_expert_bytes_fp16": 12582912,
+      "full_expert_bytes_4bit": 3145728,
+      "rank_bytes_fp16": {
+        "16": 294912,
+        "32": 589824,
+        "64": 1179648,
+        "128": 2359296
+      }
+    },
+    {
+      "layer": 7,
+      "mean_expert_bytes_fp16": 12582912,
+      "full_expert_bytes_4bit": 3145728,
+      "rank_bytes_fp16": {
+        "16": 294912,
+        "32": 589824,
+        "64": 1179648,
+        "128": 2359296
+      }
+    },
+    {
+      "layer": 8,
+      "mean_expert_bytes_fp16": 12582912,
+      "full_expert_bytes_4bit": 3145728,
+      "rank_bytes_fp16": {
+        "16": 294912,
+        "32": 589824,
+        "64": 1179648,
+        "128": 2359296
+      }
+    },
+    {
+      "layer": 9,
+      "mean_expert_bytes_fp16": 12582912,
+      "full_expert_bytes_4bit": 3145728,
+      "rank_bytes_fp16": {
+        "16": 294912,
+        "32": 589824,
+        "64": 1179648,
+        "128": 2359296
+      }
+    },
+    {
+      "layer": 10,
+      "mean_expert_bytes_fp16": 12582912,
+      "full_expert_bytes_4bit": 3145728,
+      "rank_bytes_fp16": {
+        "16": 294912,
+        "32": 589824,
+        "64": 1179648,
+        "128": 2359296
+      }
+    },
+    {
+      "layer": 11,
+      "mean_expert_bytes_fp16": 12582912,
+      "full_expert_bytes_4bit": 3145728,
+      "rank_bytes_fp16": {
+        "16": 294912,
+        "32": 589824,
+        "64": 1179648,
+        "128": 2359296
+      }
+    },
+    {
+      "layer": 12,
+      "mean_expert_bytes_fp16": 12582912,
+      "full_expert_bytes_4bit": 3145728,
+      "rank_bytes_fp16": {
+        "16": 294912,
+        "32": 589824,
+        "64": 1179648,
+        "128": 2359296
+      }
+    },
+    {
+      "layer": 13,
+      "mean_expert_bytes_fp16": 12582912,
+      "full_expert_bytes_4bit": 3145728,
+      "rank_bytes_fp16": {
+        "16": 294912,
+        "32": 589824,
+        "64": 1179648,
+        "128": 2359296
+      }
+    },
+    {
+      "layer": 14,
+      "mean_expert_bytes_fp16": 12582912,
+      "full_expert_bytes_4bit": 3145728,
+      "rank_bytes_fp16": {
+        "16": 294912,
+        "32": 589824,
+        "64": 1179648,
+        "128": 2359296
+      }
+    },
+    {
+      "layer": 15,
+      "mean_expert_bytes_fp16": 12582912,
+      "full_expert_bytes_4bit": 3145728,
+      "rank_bytes_fp16": {
+        "16": 294912,
+        "32": 589824,
+        "64": 1179648,
+        "128": 2359296
+      }
+    }
+  ],
+  "csv": "/home/anjal/Downloads/moe-prefetch-research-v0.7.0-full(1)/moe-prefetch-research-v0.7.0/results/compute_over_memory/phase3/rank_errors_20261210_090902.csv"
+}

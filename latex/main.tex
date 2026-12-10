@@ -1,0 +1,462 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\usepackage{graphicx}
+\usepackage{mlsys2026}
+\usepackage{microtype}
+\usepackage{array}
+\sisetup{detect-all}
+\ClearShipoutPicture
+
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{6}
+\renewcommand{\topfraction}{0.94}
+\renewcommand{\bottomfraction}{0.55}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.70}
+
+\def\mlsystitlerunning{Per-Request Prefetch Cost on NVMe}
+\title{What an In-Flight Prefetch Costs a Demand Read:\\
+Per-Request NVMe Measurements for SSD-Resident MoE}
+\author{Anonymous submission}
+\date{}
+\ifdefined\pdfinfoomitdate \pdfinfoomitdate=1 \fi
+
+\begin{document}
+\twocolumn[
+\mlsystitle{What an In-Flight Prefetch Costs a Demand Read: Per-Request NVMe Measurements for SSD-Resident MoE}
+{\centering\small Anonymous submission\par}
+\vskip 0.15in
+
+\begin{abstract}
+Prefetching an expert from SSD helps only if the demand read it overlaps is not delayed past the
+compute it was meant to hide behind. We measure that delay per request. Using \texttt{io\_uring}
+with \texttt{O\_DIRECT} and 4 KiB alignment on a Lexar 512 GB NVMe SSD, we record 10,400 requests,
+each with a request identifier, a demand or prefetch role, and submit, submit-return, and
+completion timestamps. A 4 MiB demand read completes in 1.956 ms at the median (2.14 GB/s) when
+issued alone. With one 16 MiB prefetch still in flight at submit it rises to 4.87 ms (2.49$\times$);
+with four, to 19.68 ms (10.06$\times$, p95 22.40 ms); at eight, the p95 is 42.80 ms (20.04$\times$).
+The relative penalty is largest for small demands: behind four in-flight prefetches a 256 KiB
+demand takes 13.96 ms at the median, 31.35$\times$ its solo time. A separate 30-repeat equal-size
+pair protocol on the same drive reports a 1.952$\times$ group-makespan ratio at 4 MiB and would
+suggest that concurrency costs little; per-request records show a 10$\times$ demand delay that a
+group average cannot expose, and the pair-makespan proxy understates the demand latency by
+6.2$\times$ at the same concurrency. We keep the two protocols separate and change no measurement.
+The study covers one device and one host, uses synthetic reads rather than model execution, and
+includes no end-to-end MoE inference.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Mixture-of-Experts, SSD offloading, prefetching, I/O contention, NVMe characterization, io\_uring
+\vskip 0.3in]
+\chead{\small\bf Per-Request Prefetch Cost on NVMe}
+
+\section{Introduction}
+
+Mixture-of-Experts (MoE) models reduce arithmetic per token by routing each token through a small
+subset of a larger expert pool \citep{fedus2022switch,jiang2024mixtral,deepseek2024moe}. This
+sparsity does not remove the need to make the selected expert weights available at inference time.
+When the expert pool exceeds device memory, implementations place inactive experts in host memory
+or on SSD and move selected experts into the execution path. Prefetching attempts to fetch an
+expert before the router demands it.
+
+A prefetch is speculative I/O that competes with the demand read it is meant to protect. The
+deployment question is not whether concurrent reads achieve more aggregate bandwidth; it is how
+long the \emph{demand} read waits once a prefetch is already in flight. Group-level metrics answer
+a different question. A benchmark that starts $n$ equal-sized readers together and stops the clock
+when the last one finishes reports a group makespan, and a group makespan cannot distinguish a
+schedule in which every read is slowed equally from one in which demand traffic absorbs the entire
+penalty.
+
+We therefore instrument every request. Our harness issues demand and prefetch reads through
+\texttt{io\_uring} with \texttt{O\_DIRECT}, records a role and three timestamps per request, and
+sweeps the number of 16 MiB prefetches in flight behind a 4 MiB demand read. The resulting latency
+distribution is the demand read's own, not a group statistic.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item A per-request-timestamped mixed demand/prefetch dataset on one consumer NVMe SSD: 10,400
+records, 4 KiB-aligned direct reads, request identifier, role, and submit, submit-return, and
+completion timestamps for every read.
+\item Demand-latency inflation as a function of in-flight prefetch count: 2.49$\times$ at one
+prefetch, 10.06$\times$ at four, and a p95 of 20.04$\times$ at eight.
+\item Demand-size sensitivity at fixed concurrency: behind four prefetches, the 256 KiB demand pays
+31.35$\times$ its solo median while the 16 MiB demand pays 3.63$\times$, so the smallest demand is
+hurt most in relative terms.
+\item A quantified comparison with the equal-size group-makespan protocol already used for this
+device: at 4 MiB the pair makespan (3.15 ms) is 6.2$\times$ smaller than the per-request demand
+median under four in-flight prefetches (19.68 ms). The pair curve is a storage-feasibility proxy,
+not a demand-latency model.
+\item Two validity guards discovered by smoke tests and retained in the harness: unwritten
+\texttt{fallocate} extents are served from memory and fake multi-GB/s reads, and without
+\texttt{IOSQE\_ASYNC} the ring executes requests inline inside \texttt{io\_uring\_submit} so
+prefetches complete before the demand is issued.
+\end{enumerate}
+
+We do not propose a prefetch controller and do not run a model. The contribution is a measurement
+of the cost that a speculative read imposes on a demand read on one device, and the correction it
+implies for admission tests that reason from group makespan.
+
+\section{Related work}
+
+EdgeMoE studies sparse-model execution under mobile memory constraints \citep{yi2023edgemoe};
+Eliseev and Mazur investigate MoE inference with offloading \citep{eliseev2024offloading}. FlashMoE
+\citep{flashmoe2026} and CECAR \citep{cecar2026} jointly consider expert routing and cache
+management, while PagedMoE uses cross-precision expert representations and cache reuse to reduce SSD
+traffic \citep{pagedmoe2026}. These systems show that residency and cache policy affect performance;
+they motivate the question of what a speculative read costs when it is issued.
+
+Edge0 uses a trained prerouter to stage next-layer experts \citep{edge0}; SpecPrefetch predicts
+transfer candidates while leaving the native router authoritative \citep{specprefetch2026}; and
+SeqMoE frames prefetch as sequence prediction with deadline scheduling \citep{seqmoe2026}. SP-MoE
+studies prefetching for speculative-decoding verification and reports a pipelined runtime
+\citep{spmoe2026}. Bevy instead argues that runahead scheduling of concurrent requests can hide
+storage latency \citep{bevy2026}. MoE-CORE coordinates expert residency and offloading, while
+SSD-LLaMA presents an SSD-native three-tier inference system \citep{moecore,ssdllama}. These works
+establish that prefetch decisions are worth making; their evaluations report end-to-end throughput
+and latency, which mixes the benefit of early arrival with the cost imposed on demand traffic. The
+I/O-queueing literature supplies the mechanism for that cost, including per-request fair queueing
+and contention measurement \citep{cheops2025io}. Our experiment isolates the cost side with
+per-request timestamps on a consumer drive.
+
+\section{Measurement methodology}
+\label{sec:measure}
+
+\paragraph{Host and device.}
+Table~\ref{tab:p1env} summarizes the environment captured immediately before the run. The host is a
+6-core/12-thread laptop with 7.0 GiB of RAM and 2.5 GiB of swap already in use; the drive is a Lexar
+512 GB NVMe SSD (firmware V1.19.B3) on an 8.0 GT/s $\times$4 PCIe link, formatted ext4. The CPU
+governor was \texttt{powersave} and was not pinned, and SMART counters were unreadable without
+root, so absolute latencies should be read as properties of this host in this state rather than of
+the drive alone.
+\input{generated/p1_env}
+
+\paragraph{Harness.}
+All reads use \texttt{io\_uring} with \texttt{IORING\_OP\_READ}, \texttt{O\_DIRECT}, and 4
+KiB-aligned buffers and offsets against a 2 GiB scratch file. Every request is queued with
+\texttt{IOSQE\_ASYNC}. The ring is submitted, the harness records
+\texttt{CLOCK\_MONOTONIC} at submit invocation and at return from the submit call, and completion
+is recorded when the corresponding completion-queue entry is observed. Each record therefore
+carries a request identifier, repetition index, role (demand or prefetch), the configured
+prefetch depth, payload size, file offset, and the three timestamps. Measured latency is
+submit-invocation to completion-observed in userspace; it includes syscall, io-wq dispatch, kernel
+and block-layer processing, and device service, and it is not a device-only service time.
+
+\paragraph{Conditions.}
+Each configuration runs in a separate process with three warm-up requests. Solo configurations
+issue 200 demand reads; mixed configurations issue 150 demand reads plus their prefetches, with
+offsets drawn at random from the aligned range using seed 20261210. In a mixed configuration the
+harness issues the prefetches, waits 200 $\mu$s, and then issues the demand read, so the demand is
+submitted while prefetch traffic is already outstanding; the fraction of prefetches still in flight
+at demand submission is recorded per configuration and is 100\% in every row we report. The field
+we call $q$ is the number of prefetch requests issued per demand cycle, not the NVMe controller's
+hardware queue depth.
+
+\paragraph{Two protocols, kept separate.}
+The per-request dataset is our primary evidence. A second, equal-size pair protocol from the same
+drive is used only in Section~\ref{sec:group} as a contrast: it starts two equal-sized reads at a
+synchronization barrier and stops the clock when both have completed. That protocol does not record each worker's completion timestamp, so it can only report a group makespan; its two datasets
+(30 synchronized repeats and an archived seven-repeat series whose timed interval included thread
+creation) are never pooled with the per-request data.
+
+\paragraph{Statistics.}
+Percentiles are computed with linear interpolation over the per-configuration latency arrays stored
+in the request log. No value in this paper is smoothed, interpolated across configurations, or
+derived from a fitted model; each configuration's numbers come from its own process run and are
+reported as such.
+
+\section{Per-request results}
+\label{sec:results}
+
+\input{generated/p1_solo}
+\input{generated/p1_qd}
+\input{generated/p1_size}
+
+\paragraph{Solo demand latency.}
+Table~\ref{tab:p1solo} gives the uncontended demand reads. Median completion rises from 0.445 ms at
+256 KiB to 6.823 ms at 16 MiB, and the median-derived rate rises from 0.59 GB/s to 2.46 GB/s.
+Random 4 KiB-aligned offsets cap out at 2.46 GB/s on this link, well below the 3.9 GB/s line rate of
+PCIe 3.0 $\times$4. The 16 MiB tail is visible in the p99 of 8.417 ms against a p50 of 6.823 ms.
+These solo numbers are the denominator for every inflation factor that follows.
+
+\paragraph{Inflation versus in-flight prefetch count.}
+Table~\ref{tab:p1qd} is the central measurement. Each row holds the demand payload at 4 MiB, issues
+$q$ prefetches of 16 MiB each, and reports the demand read's own latency distribution. The median
+demand completion grows from 4.87 ms at $q=1$ to 26.16 ms at $q=5$, with the p95 reaching 29.42 ms;
+at $q=8$ the median is 24.22 ms and the p95 is 42.80 ms. Against the solo median of 1.956 ms, that
+is a 2.49$\times$ penalty for a single in-flight prefetch and a 20.04$\times$ p95 penalty at $q=8$.
+
+Two features of this table matter for how the numbers should be quoted. First, the medians are not
+monotone in $q$: $q=6$ (21.64 ms) is below $q=5$ (26.16 ms) and $q=8$ (24.22 ms) is below $q=7$
+(35.19 ms), while p95 rises from 29.42 ms to 42.80 ms over the same interval. With twelve hardware
+threads, four outstanding demand completions, and eight prefetch queues per cycle, completion order
+is not first-in-first-out, and the median is scheduling-sensitive. The p95 column is the honest
+summary of the cost at high concurrency. Second, the penalty is not proportional to the number of
+prefetches: doubling $q$ from one to two costs 2.30$\times$ more demand latency, while doubling from
+four to eight costs 1.23$\times$ at the median but 1.91$\times$ at p95. Saturation, not linear
+sharing, is the regime.
+
+\paragraph{Demand-size sensitivity.}
+Table~\ref{tab:p1size} fixes $q=4$ and varies the demand payload. Absolute medians are similar
+across sizes --- 13.96 ms at 256 KiB, 20.42 ms at 1 MiB, 14.16 ms at 4 MiB, 24.74 ms at 16 MiB ---
+because behind four 16 MiB prefetches the demand waits on the same queue regardless of how much
+data it wants. Relative damage is therefore inverted: the 256 KiB demand pays 31.35$\times$ its solo
+median, the 1 MiB demand 25.41$\times$, the 4 MiB demand 7.24$\times$, and the 16 MiB demand
+3.63$\times$. A router that touches many small experts (small per-expert payloads, high request
+count) is exposed to a much larger relative penalty than a router that touches few large ones. This
+is the opposite of the ordering a bandwidth-only argument predicts, and it is only visible because
+the demand read is timed individually.
+
+\paragraph{Between-run variation.}
+The 4 MiB, $q=4$ cell appears in both sweeps as separate process runs: 19.68 ms p50 in
+Table~\ref{tab:p1qd} and 14.16 ms in Table~\ref{tab:p1size}, a 39\% difference for the same nominal
+configuration and sample count. We report both rather than choosing one. The ordering and the sign
+of every effect above is stable across the two runs; the absolute medians at high concurrency are
+not reproducible to better than a few tens of percent on this host, which is consistent with an
+unpinned \texttt{powersave} governor and an uncontrolled background load.
+
+\section{What a group makespan hides}
+\label{sec:group}
+
+The equal-size pair protocol measures two reads of the same size released together.
+Table~\ref{tab:contention} reports its payload sweep; at 4 MiB the solo median is 1.6136 ms and the
+pair makespan is 3.1491 ms, an inflation of 1.952$\times$, and at 189 MiB the ratio is 1.997$\times$.
+Because the group window is divided by one payload, the reported group-window-equivalent accounting
+rate at 189 MiB is 1.721 GB/s and the aggregate rate is 3.443 GB/s, only 0.15\% above the solo
+median-derived 3.437 GB/s. Read as an inference-cost signal, that table says concurrency is nearly
+free at large payloads: aggregate throughput is flat and the makespan is simply the sum of two
+serialized reads.
+\input{generated/contention}
+
+The per-request data says something the makespan cannot. At 4 MiB the pair makespan is 3.15 ms; a
+4 MiB demand behind four 16 MiB prefetches has a median completion of 19.68 ms. The pair protocol
+reports the time until the \emph{slower of two equal} reads finishes, and with equal payloads that
+time is bounded by roughly twice the solo time. A demand read is not one of two equal reads: it is
+smaller than the prefetches in front of it, it is issued later, and it is the read whose completion
+the inference engine is waiting on. The group statistic is therefore not merely imprecise here; it
+answers a different question, and it understates the demand latency by 6.2$\times$ at this
+configuration.
+
+\input{generated/queue_depth}
+\input{generated/protocol_compare}
+\input{generated/figures}
+
+The reader-count matrix makes the same point from a different direction. Varying blocking
+application readers from one to eight raises aggregate throughput at 256 KiB from 1.468 to 2.213
+GB/s and at 1 MiB from 1.578 to 2.872 GB/s, while 16--64 MiB group throughput is already near
+3.3--3.4 GB/s and barely moves. An operator who tuned prefetch depth from this matrix would
+conclude that more concurrent reads are harmless at large payloads. Table~\ref{tab:p1qd} shows that
+the same concurrency multiplies the demand read's latency by an order of magnitude. The two
+statements are compatible: the drive is delivering more bytes, and the demand is waiting longer for
+its own.
+
+\section{Implications for admission tests}
+\label{sec:model}
+
+We model one MoE layer, a batch of $B$ tokens, and $S$ identical independent drives. A token selects
+$k$ of $E$ experts. Under independent uniform top-$k$ routing across tokens, the expected number of
+distinct experts touched by the batch is
+\begin{equation}
+U(B)=E\left[1-\left(1-\frac{k}{E}\right)^B\right].
+\label{eq:unique}
+\end{equation}
+If one expert contains $P_e$ parameters represented at $q$ bits per parameter, its payload is
+$b_e=P_eq/8$ bytes, and the batch payload for one layer is
+\begin{equation}
+V(B)=U(B)b_e.
+\label{eq:payload}
+\end{equation}
+This assumes that no selected expert is already resident in host memory or VRAM and that routing
+is independent and uniform. Real routing correlation, resident experts, and cache policies change
+the number of bytes fetched from storage.
+
+Let $P_{\rm tok}=kP_e+P_s+P_a/L$ denote the parameters used by one token in the layer, where $P_s$
+is shared-expert parameters, $P_a$ is the model's attention parameter count, and $L$ is the number
+of layers. Let $P_{\rm weight}(B)=U(B)P_e+P_s+P_a/L$ be the unique weights streamed for the batch.
+Given assumed reference arithmetic throughput $\pi$ and HBM bandwidth $\beta_H$, the reference
+roofline window is
+\begin{equation}
+C_{\rm ref}(B)=\max\left(\frac{P_{\rm weight}(B)q/8}{\beta_H},
+                         \frac{2P_{\rm tok}B}{\pi}\right).
+\label{eq:compute}
+\end{equation}
+The arithmetic and HBM rates are assumed reference values, not measurements from the target GPUs.
+The roofline is an idealized window; it omits kernel-launch, quantization, host-to-device, CPU
+scheduling, and other runtime costs.
+
+\paragraph{The group-makespan proxy.}
+The pair curve is sometimes used as a storage-side admission test. Writing $T_2(x)$ for the measured
+group makespan of two equal reads of $x$ bytes on one drive, and assuming $S$ identical independent
+drives with balanced sharding so that each drive receives $V(B)/S$ bytes, the test is
+\begin{equation}
+T_2\!\left(\frac{V(B)}{S}\right) \le C_{\rm ref}(B).
+\label{eq:admit}
+\end{equation}
+A pass means the measured equal-size pair makespan fits inside the assumed reference window. Section
+\ref{sec:group} shows what a pass is worth: at 4 MiB, $T_2$ is 3.15 ms while the demand read behind
+four in-flight prefetches needs 19.68 ms. Equation~\ref{eq:admit} is a lower bound on demand latency
+that fails open, and it should be read as a storage-feasibility screen, not as an inference
+guarantee.
+
+\paragraph{Measured contention factor.}
+Let $T_1(x)$ be the solo completion time of an $x$-byte read and let $I(x,q)$ be the measured median
+ratio of the demand time to the solo time when $q$ prefetches are in flight. The measured demand
+time is then
+\begin{equation}
+T_{\rm dem}(B,S)=I\!\left(\frac{V(B)}{S},q\right)T_1\!\left(\frac{V(B)}{S}\right),
+\label{eq:demand}
+\end{equation}
+and the admission test becomes $T_{\rm dem}(B,S)\le C_{\rm ref}(B)$. Within the calibrated range,
+$I$ is a measured table (Table~\ref{tab:p1qd} for 4 MiB demands, Table~\ref{tab:p1size} for other
+demand sizes), not a fitted function. A design that passes Equation~\ref{eq:admit} with margin
+$\rho$ passes Equation~\ref{eq:demand} only if $I(x,q)\le\rho$; at $q=4$ and $x=4$ MiB the measured
+factor is 10.06, so a design with less than an order of magnitude of slack in
+Equation~\ref{eq:admit} is not safe against its own prefetches.
+
+\paragraph{Throughput accounting.}
+For any symmetric two-read configuration, define
+\begin{equation}
+\beta_{\rm gw}(V)=\frac{V}{T_2(V)},\qquad
+\beta_{\rm agg}(V)=\frac{2V}{T_2(V)}=2\beta_{\rm gw}(V).
+\label{eq:rates}
+\end{equation}
+Here $\beta_{\rm gw}$ is a group-window-equivalent accounting rate, not the measured throughput of
+either individual read. The per-request dataset does give individual rates: the 4 MiB demand at
+$q=1$ moves 0.419 GB in 4.87 ms (0.86 GB/s), and at $q=4$ it moves the same payload in 19.68 ms
+(0.213 GB/s), against a solo 2.14 GB/s. Aggregate device throughput can rise while the demand's own
+rate falls by an order of magnitude; only the per-request rate is relevant to time-to-first-token.
+
+\paragraph{Interpolation and extrapolation.}
+Between measured payload sizes, the implementation of Equation~\ref{eq:admit} interpolates linearly
+in log(payload) and log(pair makespan). Above the largest measured pair payload (198.18 MB) it
+extrapolates linearly in payload using the final measured pair-completion time per byte. This
+high-end rule is an explicit assumption; affected cells are dagger-marked. Payloads below 256 KiB
+are not extrapolated and are reported as outside the calibration range.
+
+\section{Reference-model thresholds}
+\label{sec:boundary}
+
+The model geometries are loaded from checked-in JSON configurations. Three rows describe published
+MoE model families; the 1T row is a hypothetical scaling illustration, not a deployed or measured
+model.
+\input{generated/models}
+\input{generated/boundary}
+
+The thresholds are reference-model outputs, not measured batch crossovers, and they use the
+group-makespan proxy of Equation~\ref{eq:admit}; by Section~\ref{sec:group} they are optimistic by
+the measured contention factor wherever prefetches are actually in flight. Dagger-marked cells use
+high-payload linear extrapolation above 198.18 MB. The $S=16$ rows assume sixteen independent drives
+and balanced sharding, neither of which was measured. The Qwen1.5-MoE-A2.7B and DeepSeek-MoE-16B
+rows are geometry/sensitivity cases; at the configured 4.5-bit representation, the model notes
+indicate that their expert pools can fit within the example 24 GB memory budget and do not by
+themselves establish a need for SSD offload. The two compute profiles remain assumed scenario
+inputs.
+
+\section{Limitations and interpretation}
+\label{sec:limits}
+
+\paragraph{One SSD and one host.}
+The data characterize one Lexar consumer NVMe in one laptop. No second SSD, second host, other
+filesystem, other kernel, or multi-drive array was evaluated. The governor was \texttt{powersave}
+and unpinned, swap was in use, and SMART counters were unreadable; background load and thermal
+state are uncontrolled. The 39\% between-run difference reported in Section~\ref{sec:results} is the
+honest reproducibility of a high-concurrency median on this host.
+
+\paragraph{Userspace timestamps.}
+Latency is measured around \texttt{io\_uring\_submit} and completion-queue observation. It includes
+syscall entry, io-wq dispatch, and kernel and block-layer time, and it excludes any time before the
+harness was scheduled to submit. Device-side service times and queue placement are not observable
+without a block-layer trace, which requires privileges we did not have. No per-request result here
+should be read as a device specification.
+
+\paragraph{Synthetic reads, not model I/O.}
+The harness reads random 4 KiB-aligned offsets from a 2 GiB scratch file and does not replay routing
+traces. Real expert reads have skewed sizes, limited distinct extents, and repetition that the page
+cache and SSD mapping tables may exploit. The demand-size sweep covers 256 KiB to 16 MiB, which
+brackets the per-expert payloads of the reference models, but the mapping from routing to our
+request stream is not measured.
+
+\paragraph{Depth is not hardware queue depth.}
+The field $q$ counts prefetch requests issued per demand cycle. It is not the NVMe submission-queue
+occupancy, and with twelve hardware threads the host may serialize or coalesce differently than a
+fixed-depth controller would.
+
+\paragraph{No end-to-end MoE inference.}
+No model run, tokens-per-second comparison, time-to-first-token measurement, inter-token latency, or
+output-equivalence test is included. The earlier 270-row policy sweep never issued a prefetch and
+remains quarantined as non-evidence, and two legacy experiments that failed internal consistency
+checks are listed in the artifact's invalidation ledger. This is a measurement of one primitive,
+not a prefetch engine or a serving runtime.
+
+\paragraph{Model assumptions.}
+Equation~\ref{eq:unique} assumes independent uniform top-$k$ routing and an empty expert cache. The
+multi-drive model assumes identical independent drives and balanced sharding. The compute profiles
+are assumed sustained GEMM and HBM rates. The reference model omits routing predictors, cache
+replacement, CPU--GPU transfers, runtime scheduling, and overlap among inference stages.
+
+\section{Reproducibility and artifact scope}
+
+The per-request log is checked in as a single CSV: 10,400 rows with tag, label, request identifier,
+repetition, role, depth, payload, offset, and three timestamps. The summary JSON stores the
+environment record, the harness binary and source hashes, the configuration of every run, and the
+per-configuration percentile arrays from which Tables~\ref{tab:p1solo}--\ref{tab:p1size} are
+generated. Tables in this paper are emitted from that JSON by
+\texttt{report\_phase1.py} in
+\texttt{experiments/compute\_over\_memory}; no table value is typed by hand.
+
+From that directory:
+\begin{verbatim}
+ARCH=x86_64-linux-gnu
+LIB=third_party/liburing/usr
+gcc -O2 -Wall -Wextra -I $LIB/include \
+  uring_bench.c -o uring_bench \
+  $LIB/lib/$ARCH/liburing.a
+python3 run_phase1.py
+python3 check_phase1.py
+python3 report_phase1.py
+\end{verbatim}
+\texttt{check\_phase1.py} verifies that both roles are present, that every request carries three
+ordered timestamps, that all sizes and offsets are 4 KiB aligned, that the scratch file contains
+written extents, and that measured demand latency inflates under in-flight prefetch. The optional
+hardware recheck writes a separate file and \texttt{refuses to overwrite} the primary dataset:
+\begin{verbatim}
+python scripts/measure_contention.py \
+  --repeats 30 \
+  --output results/recheck.json
+\end{verbatim}
+That script covers the equal-size pair protocol and does not perform mixed-size demand/prefetch
+scheduling. Rebuilding the paper reuses the checked-in measurements; it does not rerun the
+benchmark.
+
+\paragraph{Artifact scope.}
+The bundle contains the per-request dataset, the equal-size pair datasets with their separate
+protocols, and the model configurations needed to regenerate every table. It does not contain the
+measurement source for two legacy data-only experiments, a multi-extent diagnostic, or a decision
+policy replay; those components are absent rather than stubbed, and the invalidation ledger names
+each missing path so that no reader mistakes one for a result. No number in this paper depends on
+them.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\section{Conclusion}
+
+An in-flight prefetch is not free to the demand read that follows it. On one consumer NVMe, a 4 MiB
+demand read's median completion rises from 1.956 ms solo to 4.87 ms behind a single 16 MiB prefetch,
+19.68 ms behind four, and its p95 reaches 42.80 ms at eight --- up to a 20$\times$ penalty. Smaller
+demands are hurt more in relative terms: behind four prefetches a 256 KiB demand pays 31.35$\times$.
+The equal-size pair protocol on the same drive reports a 1.952$\times$ makespan ratio at 4 MiB and
+an essentially flat aggregate throughput at large payloads; both statements are true of the group
+and misleading about the demand, which completes 6.2$\times$ later than the pair proxy suggests.
+Admission tests that use pair makespan therefore need the measured per-request contention factor to
+avoid failing open.
+
+The next measurement is a route-traced workload: replay real OLMoE or Mixtral routing decisions
+through this harness so that request sizes, repetition, and prefetch lead times match a model's
+access pattern. That requires a graph-execution callback in the inference runtime, which is the
+step we have not taken.
+\end{document}

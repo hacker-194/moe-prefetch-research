@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\centering
+\small
+
+\caption{Reference-model sufficient admission test. $\Theta_2$ is a batch-one, bandwidth-only anchor using the group-window-equivalent accounting rate (one payload divided by pair group makespan), not an individual stream's measured completion rate. $B_{suff}$ is the first batch passing $T_2(V(B)/S)\leq C_{ref}(B)$. A dagger marks linear high-payload extrapolation above the largest measured pair request (198.18 MB). Compute profiles and multi-drive sharding are assumptions, not measured GPU or multi-SSD results.}
+\label{tab:boundary}
+\begin{tabular}{llrrrrr}
+\toprule
+Profile & Model & $\Theta_2$ & $T_2(B=1)$ (ms) & $C_{ref}(1)$ (ms) & $B_{suff}$, S=1 & $B_{suff}$, S=16 \\
+\midrule
+Laptop reference & Qwen1.5-MoE-A2.7B & 375 & 13.54 & 0.477 & 5045$^{\dagger}$ & 354 \\
+Laptop reference & Mixtral-8x7B & 821 & 115.13 & 1.849 & 3284$^{\dagger}$ & 214 \\
+Laptop reference & DeepSeek-MoE-16B & 514 & 17.70 & 0.454 & 5038$^{\dagger}$ & 355 \\
+Laptop reference & Hyp. 1T MoE & 869$^{\dagger}$ & 159.47 & 2.419 & 27810$^{\dagger}$ & 1739$^{\dagger}$ \\
+\midrule
+Datacenter reference & Qwen1.5-MoE-A2.7B & 2810 & 13.54 & 0.039 & 37831$^{\dagger}$ & 2649 \\
+Datacenter reference & Mixtral-8x7B & 6157 & 115.13 & 0.152 & 24628$^{\dagger}$ & 1598 \\
+Datacenter reference & DeepSeek-MoE-16B & 3853 & 17.70 & 0.037 & 37784$^{\dagger}$ & 2656 \\
+Datacenter reference & Hyp. 1T MoE & 6518$^{\dagger}$ & 159.47 & 0.199 & 208571$^{\dagger}$ & 13036$^{\dagger}$ \\
+\bottomrule
+\end{tabular}
+\end{table*}

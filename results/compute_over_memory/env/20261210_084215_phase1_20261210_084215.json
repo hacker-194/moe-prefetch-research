@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "probe_utc": "2026-12-10T02:57:15Z",
+  "kernel": "7.0.0-48-generic",
+  "distro": "Ubuntu 26.04.1 LTS",
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "cpu": {
+    "model": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "lscpu": {
+      "cmd": [
+        "lscpu"
+      ],
+      "returncode": 0,
+      "stdout": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           39 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  12\nOn-line CPU(s) list:                     0-11\nVendor ID:                               GenuineIntel\nModel name:                              11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz\nCPU family:                              6\nModel:                                   141\nThread(s) per core:                      2\nCore(s) per socket:                      6\nSocket(s):                               1\nStepping:                                1\nCPU(s) scaling MHz:                      53%\nCPU max MHz:                             4500.0000\nCPU min MHz:                             800.0000\nBogoMIPS:                                5376.00\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l2 cdp_l2 ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves split_lock_detect user_shstk dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp hwp_pkg_req vnmi avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid movdiri movdir64b fsrm avx512_vp2intersect md_clear ibt flush_l1d arch_capabilities\nVirtualization:                          VT-x\nL1d cache:                               288 KiB (6 instances)\nL1i cache:                               192 KiB (6 instances)\nL2 cache:                                7.5 MiB (6 instances)\nL3 cache:                                12 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-11\nVulnerability Gather data sampling:      Vulnerable\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Mitigation; Aligned branch/return thunks\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI SW loop, KVM SW loop\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected",
+      "stderr": ""
+    },
+    "governors": {
+      "cpu0": "powersave",
+      "cpu1": "powersave",
+      "cpu10": "powersave",
+      "cpu11": "powersave",
+      "cpu2": "powersave",
+      "cpu3": "powersave",
+      "cpu4": "powersave",
+      "cpu5": "powersave",
+      "cpu6": "powersave",
+      "cpu7": "powersave",
+      "cpu8": "powersave",
+      "cpu9": "powersave"
+    },
+    "scaling_cur_khz": {
+      "cpu0": 2170689,
+      "cpu1": 2394857,
+      "cpu10": 3975898,
+      "cpu11": 3760566,
+      "cpu2": 4099427,
+      "cpu3": 3484255,
+      "cpu4": 1669418,
+      "cpu5": 3893287,
+      "cpu6": 3747552,
+      "cpu7": 3382204,
+      "cpu8": 4100041,
+      "cpu9": 2519735
+    }
+  },
+  "memory": {
+    "MemTotal": "7372792 kB",
+    "MemFree": "2481164 kB",
+    "MemAvailable": "3738480 kB",
+    "Buffers": "72304 kB",
+    "Cached": "1503332 kB",
+    "SwapCached": "30924 kB",
+    "Active": "2174296 kB",
+    "Inactive": "1641000 kB",
+    "Active(anon)": "1489516 kB",
+    "Inactive(anon)": "945744 kB",
+    "Active(file)": "684780 kB",
+    "Inactive(file)": "695256 kB",
+    "Unevictable": "13684 kB",
+    "Mlocked": "168 kB",
+    "SwapTotal": "4194300 kB",
+    "SwapFree": "1575876 kB",
+    "Zswap": "0 kB",
+    "Zswapped": "0 kB",
+    "Dirty": "5024 kB",
+    "Writeback": "0 kB",
+    "AnonPages": "2222756 kB",
+    "Mapped": "537188 kB",
+    "Shmem": "195704 kB",
+    "KReclaimable": "189892 kB",
+    "Slab": "518144 kB",
+    "SReclaimable": "189892 kB",
+    "SUnreclaim": "328252 kB",
+    "KernelStack": "31004 kB",
+    "PageTables": "72600 kB",
+    "SecPageTables": "4736 kB",
+    "NFS_Unstable": "0 kB",
+    "Bounce": "0 kB",
+    "WritebackTmp": "0 kB",
+    "CommitLimit": "7880696 kB",
+    "Committed_AS": "17387412 kB",
+    "VmallocTotal": "34359738367 kB",
+    "VmallocUsed": "232668 kB",
+    "VmallocChunk": "0 kB",
+    "Percpu": "20976 kB",
+    "HardwareCorrupted": "0 kB",
+    "AnonHugePages": "0 kB",
+    "ShmemHugePages": "137216 kB",
+    "ShmemPmdMapped": "0 kB",
+    "FileHugePages": "12288 kB",
+    "FilePmdMapped": "0 kB",
+    "CmaTotal": "0 kB",
+    "CmaFree": "0 kB",
+    "Unaccepted": "0 kB",
+    "Balloon": "0 kB",
+    "GPUActive": "0 kB",
+    "GPUReclaim": "0 kB",
+    "HugePages_Total": "0",
+    "HugePages_Free": "0",
+    "HugePages_Rsvd": "0",
+    "HugePages_Surp": "0",
+    "Hugepagesize": "2048 kB",
+    "Hugetlb": "0 kB",
+    "DirectMap4k": "1048256 kB",
+    "DirectMap2M": "7114752 kB",
+    "DirectMap1G": "0 kB",
+    "swap_devices": {
+      "path": "/proc/swaps",
+      "value": "Filename\t\t\t\tType\t\tSize\t\tUsed\t\tPriority\n/swap.img                               file\t\t4194300\t\t2618424\t\t-1"
+    },
+    "loadavg": {
+      "path": "/proc/loadavg",
+      "value": "2.95 2.42 1.58 1/1924 44944"
+    }
+  },
+  "gpu": {
+    "available": true,
+    "query": {
+      "cmd": [
+        "nvidia-smi",
+        "--query-gpu=name,memory.total,memory.used,driver_version,pstate,temperature.gpu,clocks.sm,clocks.mem",
+        "--format=csv,noheader"
+      ],
+      "returncode": 0,
+      "stdout": "NVIDIA GeForce GTX 1650, 4096 MiB, 4 MiB, 595.112.07, P8, 42, 300 MHz, 405 MHz",
+      "stderr": ""
+    }
+  },
+  "nvme": {
+    "device": "/dev/nvme0",
+    "model": {
+      "path": "/sys/class/nvme/nvme0/model",
+      "value": "Lexar 512GB SSD"
+    },
+    "firmware_rev": {
+      "path": "/sys/class/nvme/nvme0/firmware_rev",
+      "value": "V1.19.B3"
+    },
+    "serial": {
+      "path": "/sys/class/nvme/nvme0/serial",
+      "value": "MGJ314R000824"
+    },
+    "link": {
+      "current_link_speed": {
+        "path": "/sys/class/nvme/nvme0/device/current_link_speed",
+        "value": "8.0 GT/s PCIe"
+      },
+      "current_link_width": {
+        "path": "/sys/class/nvme/nvme0/device/current_link_width",
+        "value": "4"
+      },
+      "max_link_speed": {
+        "path": "/sys/class/nvme/nvme0/device/max_link_speed",
+        "value": "8.0 GT/s PCIe"
+      },
+      "max_link_width": {
+        "path": "/sys/class/nvme/nvme0/device/max_link_width",
+        "value": "4"
+      }
+    },
+    "smart": {
+      "cmd": [
+        "nvme",
+        "smart-log",
+        "/dev/nvme0"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "/dev/nvme0: Permission denied\n\u001b[1mUsage: nvme smart-log <device> [OPTIONS]\u001b[0m\n\nRetrieve SMART log for the given device (or optionally a namespace) in either\ndecoded format (default) or binary.\n\n\u001b[1mOptions:\u001b[0m\n  [  --verbose, -v ]                    --- Increase output verbosity\n  [  --output-format=<FMT>, -o <FMT> ]  --- Output format: normal|json|binary\n  [  --namespace-id=<NUM>, -n <NUM> ]   --- (optional) desired namespace\n  [  --raw-binary, -b ]                 --- output in binary format\n  [  --human-readable, -H ]             --- show info in readable format\n  [  --timeout=<NUM>, -t <NUM> ]        --- timeout value, in milliseconds\n  [  --dry-run ]                        --- show command instead of sending\n  [  --no-retries ]                     --- disable retry logic on errors\n                                            \n  [  --output-format-version=<NUM> ]    --- output format version: 1|2"
+    }
+  },
+  "filesystem": {
+    "mount": {
+      "cmd": [
+        "findmnt",
+        "-no",
+        "FSTYPE,SOURCE,TARGET,OPTIONS",
+        "-T",
+        "/home/anjal/Downloads/moe-prefetch-research-v0.7.0-full(1)/moe-prefetch-research-v0.7.0"
+      ],
+      "returncode": 0,
+      "stdout": "ext4 /dev/nvme0n1p2 / rw,relatime",
+      "stderr": ""
+    },
+    "df": {
+      "cmd": [
+        "df",
+        "-h",
+        "/home/anjal/Downloads/moe-prefetch-research-v0.7.0-full(1)/moe-prefetch-research-v0.7.0",
+        "/tmp"
+      ],
+      "returncode": 0,
+      "stdout": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p2  468G  375G   70G  85% /\ntmpfs           3.6G   16M  3.6G   1% /tmp",
+      "stderr": ""
+    }
+  },
+  "thermals": {
+    "thermal_zone0": {
+      "type": "acpitz",
+      "temp_millic": "46000"
+    },
+    "thermal_zone1": {
+      "type": "INT3400 Thermal",
+      "temp_millic": "20000"
+    },
+    "thermal_zone2": {
+      "type": "SEN2",
+      "temp_millic": "31050"
+    },
+    "thermal_zone3": {
+      "type": "SEN3",
+      "temp_millic": "40050"
+    },
+    "thermal_zone4": {
+      "type": "TCPU",
+      "temp_millic": "51050"
+    },
+    "thermal_zone5": {
+      "type": "iwlwifi_1",
+      "temp_millic": "52000"
+    },
+    "thermal_zone6": {
+      "type": "x86_pkg_temp",
+      "temp_millic": "58000"
+    }
+  },
+  "processes_using_disk": {
+    "cmd": [
+      "bash",
+      "-lc",
+      "ls -l /proc/*/fd 2>/dev/null | grep -c nvme0n1 || true"
+    ],
+    "returncode": 0,
+    "stdout": "0",
+    "stderr": ""
+  }
+}

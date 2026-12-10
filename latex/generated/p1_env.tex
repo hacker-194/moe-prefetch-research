@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Environment captured before the Phase~1 run (\texttt{20261210\_084215\_phase1\_20261210\_084215.json}). The CPU governor was not pinned and SMART access was denied without root; both are limitations on interpreting absolute latency.}
+\label{tab:p1env}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Field & Value \\
+\midrule
+CPU & 11th Gen Intel(R) Core(TM) i5-11400H ``@'' 2.70GHz \\
+CPU governor & powersave \\
+RAM & 7.0 GiB total, 3.6 GiB available at probe \\
+Swap in use & 2.5 GiB \\
+NVMe & Lexar 512GB SSD, fw V1.19.B3 \\
+PCIe link & 8.0 GT/s PCIe, width 4 (max 8.0 GT/s PCIe $\times$4) \\
+Kernel & 7.0.0-48-generic \\
+Filesystem & ext4 on /dev/nvme0n1p2 \\
+SMART & denied (no root) \\
+\bottomrule
+\end{tabular}
+\end{table*}

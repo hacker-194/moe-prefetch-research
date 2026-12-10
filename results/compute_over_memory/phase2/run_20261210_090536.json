@@ -1,0 +1,93 @@
+{
+  "phase": 2,
+  "generated_utc": "2026-12-10T03:23:06Z",
+  "gguf": "/home/anjal/Downloads/moe-prefetch-research-v0.7.0-full(1)/moe-prefetch-research-v0.7.0/results/compute_over_memory/models/olmoe-q4_k_m.gguf",
+  "gguf_bytes": 4213511776,
+  "gguf_sha256": "f3ae25f6c7e83efb0e3632ef068b321f4d4a644bcfb6c0e01dd8c00e94e53f14",
+  "corpus": "/home/anjal/Downloads/moe-prefetch-research-v0.7.0-full(1)/moe-prefetch-research-v0.7.0/results/compute_over_memory/data/wikitext-2-raw/wiki.test.raw",
+  "corpus_bytes": 1290590,
+  "rows": [
+    {
+      "measurement": "llama-bench",
+      "tag": "bench_cold_r0",
+      "cold": true,
+      "threads": 6,
+      "prompt_tps": 13.316501,
+      "generation_tps": 8.91161,
+      "tpot_ms": 112.21316911310078,
+      "ttft_ms": 2403.033649755292,
+      "nvme_bytes_read": 11167203328,
+      "nvme_read_ops": 450112,
+      "wall_s": 26.278204679489136
+    },
+    {
+      "measurement": "llama-bench",
+      "tag": "bench_cold_r1",
+      "cold": true,
+      "threads": 6,
+      "prompt_tps": 26.309177,
+      "generation_tps": 22.27459,
+      "tpot_ms": 44.894204562238855,
+      "ttft_ms": 1216.3056259798625,
+      "nvme_bytes_read": 9643343872,
+      "nvme_read_ops": 316120,
+      "wall_s": 19.617276906967163
+    },
+    {
+      "measurement": "llama-bench",
+      "tag": "bench_warm_r0",
+      "cold": false,
+      "threads": 6,
+      "prompt_tps": 10.621212,
+      "generation_tps": 14.657473,
+      "tpot_ms": 68.2245841421642,
+      "ttft_ms": 3012.838836095165,
+      "nvme_bytes_read": 8721940480,
+      "nvme_read_ops": 379536,
+      "wall_s": 22.60738968849182
+    },
+    {
+      "measurement": "llama-bench",
+      "tag": "bench_warm_r1",
+      "cold": false,
+      "threads": 6,
+      "prompt_tps": 10.694399,
+      "generation_tps": 17.592382,
+      "tpot_ms": 56.842785701219995,
+      "ttft_ms": 2992.2205072019474,
+      "nvme_bytes_read": 8938151936,
+      "nvme_read_ops": 374474,
+      "wall_s": 22.40168809890747
+    },
+    {
+      "measurement": "llama-perplexity",
+      "tag": "ppl_cold",
+      "cold": true,
+      "threads": 6,
+      "ppl": 7.6978,
+      "chunks": 2,
+      "context": 512,
+      "nvme_bytes_read": 10669420544,
+      "nvme_read_ops": 414548,
+      "wall_s": 28.88324475288391
+    },
+    {
+      "measurement": "llama-perplexity",
+      "tag": "ppl_warm",
+      "cold": false,
+      "threads": 6,
+      "ppl": 7.6978,
+      "chunks": 2,
+      "context": 512,
+      "nvme_bytes_read": 10486743040,
+      "nvme_read_ops": 402728,
+      "wall_s": 28.421753883361816
+    }
+  ],
+  "protocol": {
+    "cache_control": "cold: posix_fadvise(POSIX_FADV_DONTNEED) on GGUF before launch; warm: no drop (page cache retained)",
+    "bytes_source": "/proc/diskstats sectors read on nvme0n1 across the process",
+    "timing_source": "llama-bench reported t/s; llama-perplexity reported PPL",
+    "quantization": "Q4_K_M GGUF, mmap from ext4/NVMe, CPU-only (-ngl 0)"
+  }
+}

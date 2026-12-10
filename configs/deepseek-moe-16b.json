@@ -1,0 +1,55 @@
+{
+  "name": "DeepSeek-MoE-16B",
+  "model": {
+    "layers": 28,
+    "experts_per_layer": 64,
+    "top_k": 6,
+    "expert_params": 8300000,
+    "bits_per_param": 4.5,
+    "attention_params": 1500000000,
+    "shared_per_layer": 0
+  },
+  "hw": {
+    "vram_gb": 24,
+    "reserved_gb": 12,
+    "ssd": {
+      "bandwidth_gbps": 7.0,
+      "latency_us": 80.0,
+      "read_eff_kb": {
+        "4": 0.15,
+        "16": 0.35,
+        "64": 0.7,
+        "128": 1.0,
+        "256": 0.95,
+        "512": 0.85,
+        "1024": 0.75
+      }
+    },
+    "gpu_active_w": 300.0,
+    "cpu_w": 35.0,
+    "ssd_w": 6.0,
+    "hbm_gbps": 1008.0
+  },
+  "cache": {
+    "bytes_gb": 12.0,
+    "policy": "lfu"
+  },
+  "prefetch": {
+    "lookahead": 2,
+    "beta": 0.5,
+    "tau": 0.6
+  },
+  "workload": {
+    "zipf_alpha": 1.1,
+    "tokens": 4000,
+    "seed": 7
+  },
+  "predictor": {
+    "recall_at_2": 0.82,
+    "recall_by_layer": [
+      0.88,
+      0.65
+    ]
+  },
+  "_note": "16.4B total at 4-bit is ~9 GB, so this model also fits in 24 GB. The draft's 85 GB row was the FP16 figure."
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "input_experiment": "mixed_size_staggered_demand_prefetch_contention",
+  "repeats": 30,
+  "demand_request_ids": [
+    "D1",
+    "D2",
+    "D3"
+  ],
+  "aggregate_demand_metric": "per-trial arithmetic mean of demand completion-from-arrival latencies, then mixed/control paired ratio",
+  "median_paired_mean_demand_slowdown": 4.620640868830912,
+  "median_paired_mean_demand_slowdown_bootstrap_ci95": [
+    4.159200126839327,
+    6.939328381691153
+  ],
+  "baseline_median_of_trial_mean_demand_latency_ms": 5.573038333333333,
+  "mixed_median_of_trial_mean_demand_latency_ms": 25.456653833333334,
+  "request_level": [
+    {
+      "request_id": "D1",
+      "repeats": 30,
+      "baseline_median_completion_from_arrival_ms": 6.6770645,
+      "mixed_median_completion_from_arrival_ms": 6.7360205,
+      "baseline_p95_completion_from_arrival_ms": 6.88499985,
+      "mixed_p95_completion_from_arrival_ms": 6.88811045,
+      "median_completion_slowdown": 1.0101515914584729,
+      "median_completion_slowdown_bootstrap_ci95_low": 0.9605004722751482,
+      "median_completion_slowdown_bootstrap_ci95_high": 1.059768093544164,
+      "median_service_time_slowdown": 1.006865381897027,
+      "baseline_median_service_time_ms": 6.650975,
+      "mixed_median_service_time_ms": 6.702032
+    },
+    {
+      "request_id": "D2",
+      "repeats": 30,
+      "baseline_median_completion_from_arrival_ms": 3.171602,
+      "mixed_median_completion_from_arrival_ms": 35.575473,
+      "baseline_p95_completion_from_arrival_ms": 3.4381295,
+      "mixed_p95_completion_from_arrival_ms": 81.01791814999999,
+      "median_completion_slowdown": 11.205494430926064,
+      "median_completion_slowdown_bootstrap_ci95_low": 10.593957493899179,
+      "median_completion_slowdown_bootstrap_ci95_high": 12.548129447251553,
+      "median_service_time_slowdown": 11.605096314261477,
+      "baseline_median_service_time_ms": 3.123297,
+      "mixed_median_service_time_ms": 35.5103795
+    },
+    {
+      "request_id": "D3",
+      "repeats": 30,
+      "baseline_median_completion_from_arrival_ms": 6.9827455,
+      "mixed_median_completion_from_arrival_ms": 31.195945000000002,
+      "baseline_p95_completion_from_arrival_ms": 7.54439375,
+      "mixed_p95_completion_from_arrival_ms": 82.83536304999998,
+      "median_completion_slowdown": 4.465376138234008,
+      "median_completion_slowdown_bootstrap_ci95_low": 3.8512942682033344,
+      "median_completion_slowdown_bootstrap_ci95_high": 7.872663442923812,
+      "median_service_time_slowdown": 4.508420097634744,
+      "baseline_median_service_time_ms": 6.9048295,
+      "mixed_median_service_time_ms": 31.127562500000003
+    }
+  ],
+  "interpretation_notes": [
+    "A slowdown above 1.0 means demand completion-from-arrival latency was higher in the mixed condition.",
+    "Completion-from-arrival includes user-space dispatch lateness plus read service time.",
+    "Service time is preadv invocation-to-return and includes software, kernel, block-layer and device effects.",
+    "No NVMe hardware queue-wait timestamps or individual block-request traces are collected.",
+    "This is a synthetic mixed-I/O experiment, not actual MoE inference and not a test of a scheduling controller.",
+    "The confidence intervals quantify paired-run variability for this workload/device/protocol; they do not establish cross-device generality."
+  ]
+}

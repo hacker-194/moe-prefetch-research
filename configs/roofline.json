@@ -1,0 +1,15 @@
+{
+  "_note": "Reference roofline parameters are scenario assumptions, not measured GPU results. They are deliberately kept separate from the SSD measurements. Substitute measured sustained compute and HBM rates for a target device.",
+  "devices": {
+    "laptop_reference": {
+      "note": "Illustrative lower-end reference profile; 6 TFLOP/s arithmetic rate and 128 GB/s HBM-like bandwidth are assumed scenario inputs, not a claim about a specific GPU.",
+      "hbm_gbps": 128.0,
+      "tflops": 6.0
+    },
+    "datacenter_reference": {
+      "note": "Illustrative high-end reference profile; 45 TFLOP/s arithmetic rate and 1555 GB/s HBM-like bandwidth are assumed scenario inputs, not a claim about a specific GPU.",
+      "hbm_gbps": 1555.0,
+      "tflops": 45.0
+    }
+  }
+}

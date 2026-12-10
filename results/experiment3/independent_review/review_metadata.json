@@ -1,0 +1,22 @@
+{
+  "raw_pairs": 360,
+  "configurations": 12,
+  "repetitions_per_configuration": 30,
+  "condition_order_counts_global": {
+    "demand_only_first": 180,
+    "mixed_first": 180
+  },
+  "condition_order_balanced_per_configuration": true,
+  "temperature_c_before": 43,
+  "temperature_c_after": 46,
+  "cpu_governor": "powersave",
+  "nvme_model": "Lexar 512GB SSD",
+  "firmware": "V1.19.B3",
+  "limitations": [
+    "synthetic I/O, not MoE trace",
+    "preadv service time not device-only",
+    "internal SSD cache not flushed",
+    "only two scratch banks",
+    "sysfs temperature map empty; before/after SMART only"
+  ]
+}

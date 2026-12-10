@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\small
+
+\caption{Model-layer geometry from the checked-in JSON files at 4.5 bits per parameter. $P_{tok}$ is the per-token active-parameter proxy; the batch-one payload uses $U(1)=k$ and assumes no expert is resident.}
+\label{tab:models}
+\begin{tabular}{lrrrrr}
+\toprule
+Model & $E$ & $k$ & $P_{tok}$ (M) & One expert (MB) & $V(1)$ (MB) \\
+\midrule
+Qwen1.5-MoE-A2.7B & 60 & 4 & 108.5 & 5.23 & 20.92 \\
+Mixtral-8x7B & 8 & 2 & 420.7 & 99.09 & 198.18 \\
+DeepSeek-MoE-16B & 64 & 6 & 103.4 & 4.67 & 28.01 \\
+Hyp. 1T MoE & 256 & 8 & 550.5 & 34.31 & 274.50 \\
+\bottomrule
+\end{tabular}
+\end{table*}

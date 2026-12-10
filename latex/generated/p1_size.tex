@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Demand-size sensitivity at $q=4$ with four 16 MiB prefetches in flight. Inflation is the ratio of this row's demand p50 to the solo p50 of the same payload (Table~\ref{tab:p1solo}); the absolute p50 is dominated by queueing behind the prefetches, so the relative penalty is largest for the smallest demand.}
+\label{tab:p1size}
+\begin{tabular}{rrrr}
+\toprule
+Demand & p50 (ms) & p95 (ms) & Infl.~p50 \\
+\midrule
+256 KiB & 13.96 & 21.84 & 31.35$\times$ \\
+1 MiB & 20.42 & 24.44 & 25.41$\times$ \\
+4 MiB & 14.16 & 23.89 & 7.24$\times$ \\
+16 MiB & 24.74 & 26.94 & 3.63$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}

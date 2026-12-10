@@ -1,0 +1,43 @@
+.venv/
+.cache/
+.piptmp/
+__pycache__/
+*.pyc
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# LaTeX build by-products; release PDFs are retained.
+latex/*.aux
+latex/*.log
+latex/*.out
+latex/*.toc
+latex/*.fls
+latex/*.fdb_latexmk
+latex/*.blg
+latex/*.bbl
+latex/*.synctex.gz
+latex/slack.*
+results/contention_recheck.json
+results/example_reference_grid.json
+
+# Experiment 2 output files (raw measurements are retained deliberately when explicitly generated).
+results/mixed_contention_pilot_*.json
+results/mixed_contention_dec*.json
+results/mixed_contention_analysis/
+
+# Experiment 4 scratch/checkpoints and build outputs
+.cache/experiment4_multiextent.bin
+results/experiment4/*.partial
+results/experiment4/*.writing
+results/experiment4/block_trace/*.dat
+results/experiment4/block_trace/*.txt
+
+# Large benchmark working sets (reproducible by script; never committed)
+results/compute_over_memory/scratch/
+results/compute_over_memory/models/
+results/compute_over_memory/data/
+
+# Compiled benchmark binary (built from uring_bench.c, see paper Sec. 8)
+experiments/compute_over_memory/uring_bench

@@ -1,0 +1,160 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,booktabs,siunitx,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\usepackage{mlsys2026}
+\usepackage{microtype}
+\sisetup{detect-all}
+\ClearShipoutPicture
+\def\mlsystitlerunning{Per-Request Prefetch Cost on NVMe}
+\title{What an In-Flight Prefetch Costs a Demand Read:\\
+Per-Request NVMe Measurements for SSD-Resident MoE}
+\author{Anonymous submission}
+\date{}
+\ifdefined\pdfinfoomitdate \pdfinfoomitdate=1 \fi
+\begin{document}
+\twocolumn[
+\mlsystitle{What an In-Flight Prefetch Costs a Demand Read: Per-Request NVMe Measurements for SSD-Resident MoE}
+{\centering\small Anonymous submission\par}
+\vskip 0.1in
+\begin{abstract}
+Prefetching an expert from SSD helps only if the demand read it overlaps is not delayed past the
+compute it was meant to hide. We measure that delay per request on a Lexar 512 GB NVMe SSD using
+\texttt{io\_uring} with \texttt{O\_DIRECT} and 4 KiB alignment: 10,400 requests, each with a request
+identifier, a demand or prefetch role, and submit, submit-return, and completion timestamps. A 4 MiB
+demand read takes 1.956 ms at the median (2.14 GB/s) solo, 4.87 ms behind one in-flight 16 MiB
+prefetch (2.49$\times$), 19.68 ms behind four (10.06$\times$), and its p95 reaches 42.80 ms at eight
+(20.04$\times$). The relative penalty is largest for small demands: behind four prefetches a
+256 KiB demand takes 13.96 ms, 31.35$\times$ its solo median. A separate 30-repeat equal-size pair
+protocol on the same drive reports a 1.952$\times$ makespan ratio at 4 MiB and nearly flat aggregate
+throughput, and would suggest that concurrency is cheap; the per-request records show the demand
+completing 6.2$\times$ later than that proxy implies. The study covers one device and one host, uses
+synthetic reads, and includes no end-to-end MoE inference.
+\end{abstract}
+\vskip 0.2in]
+\chead{\small\bf Per-Request Prefetch Cost on NVMe}
+
+\section{Motivation and contribution}
+Mixture-of-Experts (MoE) models activate a subset of a larger expert pool per token, but selected
+weights still have to be available to the inference engine \citep{fedus2022switch,jiang2024mixtral,deepseek2024moe}.
+When the expert pool does not fit in device memory, offloading can place inactive weights in host
+memory or on SSD, and prefetching attempts to stage future weights before use.
+
+Recent systems explore learned SSD cache replacement (FlashMoE), routing prediction (Edge0 and
+SpecPrefetch), sequence prediction and deadline scheduling (SeqMoE), speculative-decoding pipelines
+(SP-MoE), concurrent-request runahead scheduling (Bevy), cache-aware routing (CECAR), cross-precision
+expert caching (PagedMoE), and SSD-native tiered serving (SSD-LLaMA and MoE-CORE)
+\citep{flashmoe2026,edge0,specprefetch2026,seqmoe2026,spmoe2026,bevy2026,cecar2026,pagedmoe2026,ssdllama,moecore}.
+Their evaluations report end-to-end throughput and latency, which combines the benefit of early
+arrival with the cost imposed on demand traffic. This paper isolates the cost side with per-request
+timestamps: how long does a demand read wait when a speculative read is already in flight?
+
+\section{Per-request measurement}
+Every read is issued through \texttt{io\_uring} (\texttt{IORING\_OP\_READ}) with \texttt{O\_DIRECT},
+4 KiB-aligned buffers and offsets, and \texttt{IOSQE\_ASYNC} against a 2 GiB scratch file. The
+harness records a request identifier, role (demand or prefetch), payload, offset, and
+\texttt{CLOCK\_MONOTONIC} timestamps at submit invocation, at return from the submit call, and at
+completion-queue observation. Latency is therefore submit-invocation to completion-observed in
+userspace; it includes syscall, io-wq dispatch, kernel and block-layer time, and device service, but
+is not a device-only service time. Each configuration runs as a separate process with three
+warm-up requests. Solo configurations issue 200 demand reads; mixed configurations issue 150
+demand reads plus their prefetches at random aligned offsets (seed 20261210), with prefetches
+issued 200 $\mu$s before the demand. The fraction of prefetches still in flight at demand submission
+is recorded per configuration and is 100\% in every reported row. The depth $q$ counts prefetch
+requests per demand cycle, not NVMe hardware queue depth.
+
+Two validity guards came out of smoke runs and are retained. A \texttt{fallocate}d file without
+written blocks is served from memory as unwritten extents and reports absurd bandwidth (a 4 MiB
+read in 0.1 ms); the scratch file is therefore pre-written with \texttt{oflag=direct}. Without
+\texttt{IOSQE\_ASYNC} the ring executes requests inline inside \texttt{io\_uring\_submit}, so
+prefetches complete before the demand is issued and the experiment measures nothing.
+
+\input{generated/p1_env}
+
+\section{Results}
+\input{generated/p1_solo}
+\input{generated/p1_qd}
+
+Solo medians rise from 0.445 ms at 256 KiB to 6.823 ms at 16 MiB; random 4 KiB-aligned offsets cap
+at 2.46 GB/s, well under the 3.9 GB/s line rate of PCIe 3.0 $\times$4. Behind 16 MiB prefetches the
+demand's own median grows from 4.87 ms at $q=1$ to 26.16 ms at $q=5$ and its p95 to 42.80 ms at
+$q=8$, a 20.04$\times$ tail penalty against the solo median. The medians are not monotone in $q$
+($q=6$ is below $q=5$) because completion order at depth is not first-in-first-out; the p95 column
+is the stable summary.
+
+\input{generated/p1_size}
+
+Demand-size sensitivity inverts the bandwidth intuition. At $q=4$ the absolute medians are similar
+across payloads (13.96 ms at 256 KiB to 24.74 ms at 16 MiB) because the demand waits behind the same
+prefetch queue. Relative to its own solo median, the 256 KiB demand pays 31.35$\times$ and the
+16 MiB demand 3.63$\times$, so a router that touches many small experts is the most exposed to
+prefetch contention. The 4 MiB, $q=4$ configuration appears in two separate process runs at
+19.68 ms and 14.16 ms; we report both, and treat the ordering of effects, not the absolute median,
+as the reproducible finding.
+
+\section{What a group makespan hides}
+The equal-size pair protocol from the same drive starts two equal-sized reads at a synchronization
+barrier and stops the clock when both finish. At 4 MiB it reports a solo median of 1.6136 ms and a
+pair makespan of 3.1491 ms (1.952$\times$); at 189 MiB, 1.997$\times$. Because the window is divided
+by one payload, the group-window-equivalent accounting rate is 1.721 GB/s and the aggregate rate
+3.443 GB/s, only 0.15\% above the solo median-derived 3.437 GB/s. That protocol does not record each
+worker's completion timestamp, so it cannot say which reader was delayed.
+\input{generated/contention}
+
+The per-request data answers that question. At 4 MiB the pair makespan is 3.15 ms; a 4 MiB demand
+behind four 16 MiB prefetches completes at 19.68 ms. The pair protocol measures the slower of two
+\emph{equal} reads, which is bounded near twice the solo time by construction, while a demand read
+is smaller than the prefetches in front of it and is issued later. Aggregate throughput can rise
+while the demand's own rate falls from 2.14 GB/s solo to 0.213 GB/s at $q=4$.
+
+\section{Consequence for admission tests}
+For $E$ experts, top-$k$ routing, and batch $B$, independent uniform routing gives
+\begin{equation}
+U(B)=E\left[1-\left(1-\frac{k}{E}\right)^B\right],\qquad V(B)=U(B)b_e,
+\end{equation}
+where $b_e$ is bytes per expert and no expert is assumed resident. With assumed reference arithmetic
+throughput $\pi$ and HBM bandwidth $\beta_H$, let $C_{\rm ref}(B)$ be the maximum of the arithmetic
+and HBM reference times. Using the measured pair makespan $T_2$ as a proxy, the admission test is
+\begin{equation}
+T_2\!\left(\frac{V(B)}{S}\right)\leq C_{\rm ref}(B).
+\end{equation}
+Section~4 shows the proxy understates demand latency by 6.2$\times$ at 4 MiB and $q=4$. Replacing
+$T_2$ by the measured demand time
+\begin{equation}
+I\!\left(\frac{V(B)}{S},q\right)T_1\!\left(\frac{V(B)}{S}\right)\leq C_{\rm ref}(B),
+\end{equation}
+where $I$ is the measured inflation factor and $T_1$ the solo time, removes the optimism at the
+cost of a table lookup rather than a closed form. Compute profiles, routing independence, an empty
+expert cache, and multi-drive scaling remain assumptions; a pass is a reference-model outcome, not a
+measured serving crossover.
+
+\section{Limitations and conclusion}
+One SSD and one host were measured: a 7.0 GiB laptop with 2.5 GiB of swap in use, an unpinned
+\texttt{powersave} governor, and SMART counters unreadable without root. The harness reads random
+aligned offsets from a 2 GiB scratch file rather than replaying routing traces, so expert-size
+skew, extent reuse, and cache-state effects are not covered. Depth $q$ is not hardware queue
+occupancy, and timestamps exclude time before the harness was scheduled. No model is run; no
+tokens-per-second, time-to-first-token, or output-equivalence result is claimed. The earlier 270-row
+sweep never issued a prefetch and remains quarantined as non-evidence.
+
+Within those limits the conclusion is narrow and measured: an in-flight prefetch delays the demand
+read by 2.49$\times$ at depth one, 10.06$\times$ at depth four, and up to 20.04$\times$ at the p95
+of depth eight, with the largest relative penalty on the smallest demands. Group-makespan and
+aggregate-throughput summaries do not show this cost, and admission tests built on them fail open.
+
+\begin{thebibliography}{20}
+\bibitem[Fedus et~al.(2022)]{fedus2022switch} William Fedus, Barret Zoph, and Noam Shazeer. Switch transformers. JMLR, 2022.
+\bibitem[Jiang et~al.(2024)]{jiang2024mixtral} Albert Q. Jiang et al. Mixtral of experts. arXiv:2401.04088, 2024.
+\bibitem[Dai et~al.(2024)]{deepseek2024moe} Damai Dai et al. DeepSeekMoE. arXiv:2401.06066, 2024.
+\bibitem[Kim et~al.(2026a)]{flashmoe2026} Byeongju Kim et al. FlashMoE. arXiv:2601.17063, 2026.
+\bibitem[Lin et~al.(2026a)]{edge0} Yu Lin et al. The other half of the memory wall. arXiv:2609.18063, 2026.
+\bibitem[Kong et~al.(2026)]{specprefetch2026} Jinwei Kong et al. SpecPrefetch. arXiv:2607.24787, 2026.
+\bibitem[Wang et~al.(2026)]{seqmoe2026} Zihan Wang et al. SeqMoE. arXiv:2609.12978, 2026.
+\bibitem[Chen et~al.(2026)]{spmoe2026} Liangkun Chen et al. SP-MoE. arXiv:2510.10302, revised December 3, 2026.
+\bibitem[Yu et~al.(2026)]{bevy2026} Hongseung Yu et al. Bevy. arXiv:2611.04794, 2026.
+\bibitem[Kim et~al.(2026b)]{cecar2026} Byeongju Kim et al. CECAR. arXiv:2611.20119, 2026.
+\bibitem[Lin et~al.(2026b)]{pagedmoe2026} Yutong Lin et al. PagedMoE. arXiv:2611.03173, 2026.
+\bibitem[Liang et~al.(2026)]{ssdllama} Fangzhou Liang et al. SSD-LLaMA. arXiv:2609.18110, 2026.
+\bibitem[Yang et~al.(2026)]{moecore} Ke Yang et al. MoE-CORE. arXiv:2610.01950, 2026.
+\end{thebibliography}
+\end{document}

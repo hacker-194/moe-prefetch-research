@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Solo demand reads, 200 repetitions per payload, random 4 KiB-aligned offsets, \texttt{O\_DIRECT} via \texttt{io\_uring}. p50 GB/s is one payload divided by its p50 completion time.}
+\label{tab:p1solo}
+\begin{tabular}{rrrrr}
+\toprule
+Payload & p50 (ms) & p95 (ms) & p99 (ms) & p50 (GB/s) \\
+\midrule
+256 KiB & 0.445 & 0.529 & 0.553 & 0.59 \\
+1 MiB & 0.804 & 0.905 & 0.952 & 1.30 \\
+4 MiB & 1.956 & 2.135 & 2.325 & 2.14 \\
+16 MiB & 6.823 & 7.085 & 8.417 & 2.46 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Demand inflation with 16 MiB prefetches in flight (4 MiB demand, 200 $\mu$s stagger, 150 demand samples per row). $q$ is the number of prefetch requests issued per demand cycle, not NVMe hardware queue depth. Inflation is the ratio to the solo 4 MiB p50/p95 in the same run. 100\% of prefetches were still in flight when the demand was submitted.}
+\label{tab:p1qd}
+\begin{tabular}{rrrrrrr}
+\toprule
+$q$ & Prefetches & Demand p50 (ms) & p95 (ms) & p99 (ms) & Infl.~p50 & Infl.~p95 \\
+\midrule
+1 & 150 & 4.87 & 7.10 & 7.86 & 2.49$\times$ & 3.32$\times$ \\
+2 & 300 & 11.23 & 12.64 & 13.30 & 5.74$\times$ & 5.92$\times$ \\
+3 & 450 & 16.11 & 17.53 & 20.07 & 8.24$\times$ & 8.21$\times$ \\
+4 & 600 & 19.68 & 22.40 & 24.89 & 10.06$\times$ & 10.49$\times$ \\
+5 & 750 & 26.16 & 29.42 & 30.76 & 13.37$\times$ & 13.78$\times$ \\
+6 & 900 & 21.64 & 33.58 & 35.60 & 11.06$\times$ & 15.72$\times$ \\
+7 & 1050 & 35.19 & 38.85 & 40.41 & 17.99$\times$ & 18.19$\times$ \\
+8 & 1200 & 24.22 & 42.80 & 46.27 & 12.38$\times$ & 20.04$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table*}

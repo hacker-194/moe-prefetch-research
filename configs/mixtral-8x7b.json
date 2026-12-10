@@ -1,0 +1,74 @@
+{
+  "name": "Mixtral-8x7B",
+  "model": {
+    "layers": 32,
+    "experts_per_layer": 8,
+    "top_k": 2,
+    "expert_params": 176160768,
+    "bits_per_param": 4.5,
+    "attention_params": 2147483648,
+    "shared_per_layer": 1310720
+  },
+  "hw": {
+    "vram_gb": 24,
+    "reserved_gb": 12,
+    "ssd": {
+      "bandwidth_gbps": 1.93,
+      "latency_us": 80.0,
+      "read_eff_kb": {
+        "4": 0.15,
+        "16": 0.35,
+        "64": 0.7,
+        "128": 1.0,
+        "256": 0.98,
+        "512": 0.96,
+        "1024": 0.95,
+        "2048": 0.95,
+        "4096": 0.96,
+        "8192": 0.97,
+        "16384": 0.98,
+        "32768": 0.98,
+        "65536": 0.99,
+        "131072": 0.99,
+        "262144": 0.99
+      }
+    },
+    "gpu_active_w": 300.0,
+    "gpu_idle_w": 300.0,
+    "cpu_w": 35.0,
+    "ssd_w": 6.0,
+    "hbm_gbps": 1008.0
+  },
+  "cache": {
+    "bytes_gb": 12.0,
+    "policy": "lfu"
+  },
+  "prefetch": {
+    "lookahead": 2,
+    "beta": 0.5,
+    "tau": 0.6
+  },
+  "workload": {
+    "zipf_alpha": 1.1,
+    "tokens": 4000,
+    "seed": 7
+  },
+  "predictor": {
+    "recall_at_2": 0.82,
+    "recall_by_layer": [
+      0.88,
+      0.65
+    ]
+  },
+  "_note": "4-bit experts: 26.2 GB pool, of which 12 GB is the expert cache on a 24 GB card, so 14.2 GB lives on the SSD. FP16 (93 GB pool) is the same model at the other end of the regime and is generated as a variant in scripts/rederive.py.",
+  "canonical": {
+    "ssd_bandwidth_gbps": 1.93,
+    "ssd_latency_us": 80.0,
+    "expert_bits": 4.5,
+    "expert_params": 176160768,
+    "top_k": 2,
+    "bytes_per_expert_mb": 99.1,
+    "top_k_bytes_mb": 198.2,
+    "note": "Measured Lexar 512 GB NVMe; 7.0 GB/s assumed in original paper is 3.6\u00d7 enterprise; document gap"
+  }
+}

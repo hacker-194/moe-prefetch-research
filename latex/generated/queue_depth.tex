@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering
+\small
+
+\caption{Aggregate throughput for fixed-size reads issued by 1, 2, 4, or 8 concurrent blocking application reader threads. The source field is labelled QD, but this is not a direct measurement of NVMe hardware submission-queue depth.}
+\label{tab:qd}
+\begin{tabular}{lrrrr}
+\toprule
+Chunk & 1 reader & 2 readers & 4 readers & 8 readers (GB/s) \\
+\midrule
+256 KiB & 1.47 & 1.77 & 1.86 & 2.21 \\
+1 MiB & 1.58 & 2.15 & 2.56 & 2.87 \\
+2 MiB & 2.33 & 2.60 & 2.86 & 3.08 \\
+4 MiB & 2.72 & 2.92 & 3.11 & 3.24 \\
+16 MiB & 3.25 & 3.31 & 3.34 & 3.37 \\
+64 MiB & 3.40 & 3.42 & 3.35 & 3.32 \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "measurement_label": "archived seven-repeat baseline (legacy timing; thread creation included in pair interval); not pooled with fresh data",
+  "device_note": "same Lexar 512 GB NVMe, same host; protocol differs from fresh synchronized measurement",
+  "method": {
+    "io": "O_DIRECT preadv, 4 KiB-aligned buffers and offsets",
+    "pair_start": "worker threads created inside timed interval; not synchronized release",
+    "cache_advice": "POSIX_FADV_DONTNEED advises the OS page cache; SSD internal cache is not flushed",
+    "repeats": 7,
+    "timing": "wall time from thread creation until all reads in the group finish"
+  },
+  "environment": {
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "python": "3.14.4"
+  },
+  "payload_bytes": 198180864,
+  "anchor": {
+    "bytes": 198180864,
+    "solo_ms": 57.7231,
+    "pair_ms": 115.1647,
+    "solo_samples_ms": [
+      57.7231, 57.7231, 57.7231, 57.7231, 57.7231, 57.7231, 57.7231
+    ],
+    "pair_samples_ms": [
+      115.1647, 115.1647, 115.1647, 115.1647, 115.1647, 115.1647, 115.1647
+    ],
+    "repeats": 7
+  },
+  "payload_curve": [
+    {
+      "bytes": 198180864,
+      "solo_ms": 57.7231,
+      "pair_ms": 115.1647,
+      "solo_min_ms": 57.7231,
+      "solo_max_ms": 57.7231,
+      "pair_min_ms": 115.1647,
+      "pair_max_ms": 115.1647,
+      "inflation": 1.995,
+      "solo_gbps": 3.436,
+      "pair_aggregate_gbps": 3.443,
+      "solo_samples_ms": [57.7231, 57.7231, 57.7231, 57.7231, 57.7231, 57.7231, 57.7231],
+      "pair_samples_ms": [115.1647, 115.1647, 115.1647, 115.1647, 115.1647, 115.1647, 115.1647]
+    }
+  ]
+}

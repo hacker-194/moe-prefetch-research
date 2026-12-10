@@ -1,0 +1,4015 @@
+{
+  "schema_version": 1,
+  "experiment": "mixed_size_staggered_demand_prefetch_contention",
+  "measurement_label": "synthetic mixed-I/O benchmark; not a real MoE trace or inference run",
+  "workload": {
+    "schema_version": 1,
+    "name": "five_request_mixed_demand_prefetch_v1",
+    "description": "Synthetic SSD workload with three demand reads and two staggered speculative/prefetch-like reads. This is not a trace captured from a real MoE runtime.",
+    "arrival_clock": "milliseconds relative to a common monotonic-clock trial epoch",
+    "requests": [
+      {
+        "request_id": "D1",
+        "request_type": "demand",
+        "size_bytes": 16777216,
+        "arrival_ms": 0.0
+      },
+      {
+        "request_id": "P1",
+        "request_type": "prefetch",
+        "size_bytes": 67108864,
+        "arrival_ms": 2.0
+      },
+      {
+        "request_id": "D2",
+        "request_type": "demand",
+        "size_bytes": 4194304,
+        "arrival_ms": 5.0
+      },
+      {
+        "request_id": "P2",
+        "request_type": "prefetch",
+        "size_bytes": 134217728,
+        "arrival_ms": 10.0
+      },
+      {
+        "request_id": "D3",
+        "request_type": "demand",
+        "size_bytes": 16777216,
+        "arrival_ms": 15.0
+      }
+    ]
+  },
+  "protocol": {
+    "paired_conditions": "demand_only vs mixed; identical demand IDs, sizes and scheduled arrivals",
+    "mixed_condition": "all demand and prefetch-like requests issued by independent blocking reader threads",
+    "demand_only_condition": "only demand requests issued at the same scheduled arrival times",
+    "condition_order": "randomized within each paired repetition using the recorded seed",
+    "bank_assignment": "conditions use non-overlapping file regions; region mapping is counterbalanced by trial parity",
+    "cache_advice": "POSIX_FADV_DONTNEED is advisory; O_DIRECT bypasses ordinary page cache; SSD internal cache is not flushed",
+    "timestamp_clock": "time.perf_counter_ns monotonic clock, common epoch per condition trial",
+    "dispatch_lateness_semantics": "actual preadv invocation start minus scheduled arrival; user-space dispatch lateness, not hardware queue wait",
+    "service_time_semantics": "preadv invocation to return; includes user/kernel/syscall/block/device effects, not device-only latency",
+    "completion_latency_semantics": "completion timestamp minus scheduled arrival, including dispatch lateness and I/O service",
+    "scope": "uncontrolled mixed-reader interference baseline; no admission controller or demand-priority scheduler is implemented"
+  },
+  "seed": 20261209,
+  "repeats": 30,
+  "layout": {
+    "alignment_bytes": 4096,
+    "payload_bytes_per_bank": 239075328,
+    "bank_stride_bytes": 255852544,
+    "required_scratch_bytes": 494927872,
+    "scratch_file": "/home/anjal/Downloads/moe-prefetch-experiment2-starter-v0.4.0/moe-prefetch-paper-dec09-updated/.cache/mixed_demand_prefetch.bin"
+  },
+  "environment": {
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "kernel": "7.0.0-48-generic",
+    "python": "3.14.4",
+    "hostname": "anjal-Nitro-AN515-57",
+    "logical_cpu_count": 12,
+    "scratch_file": "/home/anjal/Downloads/moe-prefetch-experiment2-starter-v0.4.0/moe-prefetch-paper-dec09-updated/.cache/mixed_demand_prefetch.bin",
+    "scratch_file_bytes": 671088640,
+    "io": "Linux O_DIRECT + os.preadv; 4096-byte aligned offsets and buffers",
+    "nvme_devices_visible_to_host": [
+      {
+        "controller": "nvme0",
+        "model": "Lexar 512GB SSD",
+        "firmware": "V1.19.B3"
+      }
+    ],
+    "scratch_mount": "/dev/nvme0n1p2 ext4 /"
+  },
+  "trials": [
+    {
+      "trial_id": 1,
+      "condition_order": [
+        "demand_only",
+        "mixed"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 0,
+        "mixed": 255852544
+      },
+      "conditions": {
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 22.60817,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.027314,
+              "completion_ms": 7.700614,
+              "dispatch_lateness_ms": 0.027314,
+              "service_time_ms": 7.6733,
+              "completion_from_arrival_ms": 7.700614,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.076858,
+              "completion_ms": 9.18189,
+              "dispatch_lateness_ms": 0.076858,
+              "service_time_ms": 4.105032,
+              "completion_from_arrival_ms": 4.18189,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.087404,
+              "completion_ms": 22.60817,
+              "dispatch_lateness_ms": 0.087404,
+              "service_time_ms": 7.520766,
+              "completion_from_arrival_ms": 7.60817,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 96.286942,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.051757,
+              "completion_ms": 6.435674,
+              "dispatch_lateness_ms": 0.051757,
+              "service_time_ms": 6.383917,
+              "completion_from_arrival_ms": 6.435674,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.056155,
+              "completion_ms": 33.025388,
+              "dispatch_lateness_ms": 0.056155,
+              "service_time_ms": 30.969233,
+              "completion_from_arrival_ms": 31.025388,
+              "offset_bytes": 272629760,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.068454,
+              "completion_ms": 83.123306,
+              "dispatch_lateness_ms": 0.068454,
+              "service_time_ms": 78.054852,
+              "completion_from_arrival_ms": 78.123306,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.058611,
+              "completion_ms": 90.184665,
+              "dispatch_lateness_ms": 0.058611,
+              "service_time_ms": 80.126054,
+              "completion_from_arrival_ms": 80.184665,
+              "offset_bytes": 343932928,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.077567,
+              "completion_ms": 96.286942,
+              "dispatch_lateness_ms": 0.077567,
+              "service_time_ms": 81.209375,
+              "completion_from_arrival_ms": 81.286942,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 2,
+      "condition_order": [
+        "demand_only",
+        "mixed"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 255852544,
+        "mixed": 0
+      },
+      "conditions": {
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 21.925718,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.013538,
+              "completion_ms": 6.374898,
+              "dispatch_lateness_ms": 0.013538,
+              "service_time_ms": 6.36136,
+              "completion_from_arrival_ms": 6.374898,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.068089,
+              "completion_ms": 7.935084,
+              "dispatch_lateness_ms": 0.068089,
+              "service_time_ms": 2.866995,
+              "completion_from_arrival_ms": 2.935084,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.060747,
+              "completion_ms": 21.925718,
+              "dispatch_lateness_ms": 0.060747,
+              "service_time_ms": 6.864971,
+              "completion_from_arrival_ms": 6.925718,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 102.239712,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.068136,
+              "completion_ms": 6.90485,
+              "dispatch_lateness_ms": 0.068136,
+              "service_time_ms": 6.836714,
+              "completion_from_arrival_ms": 6.90485,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.057561,
+              "completion_ms": 34.647648,
+              "dispatch_lateness_ms": 0.057561,
+              "service_time_ms": 32.590087,
+              "completion_from_arrival_ms": 32.647648,
+              "offset_bytes": 16777216,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.056739,
+              "completion_ms": 42.897354,
+              "dispatch_lateness_ms": 0.056739,
+              "service_time_ms": 37.840615,
+              "completion_from_arrival_ms": 37.897354,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.057652,
+              "completion_ms": 102.239712,
+              "dispatch_lateness_ms": 0.057652,
+              "service_time_ms": 92.18206,
+              "completion_from_arrival_ms": 92.239712,
+              "offset_bytes": 88080384,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.056807,
+              "completion_ms": 41.345781,
+              "dispatch_lateness_ms": 0.056807,
+              "service_time_ms": 26.288974,
+              "completion_from_arrival_ms": 26.345781,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 3,
+      "condition_order": [
+        "demand_only",
+        "mixed"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 0,
+        "mixed": 255852544
+      },
+      "conditions": {
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 22.032941,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.049926,
+              "completion_ms": 6.887937,
+              "dispatch_lateness_ms": 0.049926,
+              "service_time_ms": 6.838011,
+              "completion_from_arrival_ms": 6.887937,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.067234,
+              "completion_ms": 8.353558,
+              "dispatch_lateness_ms": 0.067234,
+              "service_time_ms": 3.286324,
+              "completion_from_arrival_ms": 3.353558,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.077929,
+              "completion_ms": 22.032941,
+              "dispatch_lateness_ms": 0.077929,
+              "service_time_ms": 6.955012,
+              "completion_from_arrival_ms": 7.032941,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 93.338206,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.046061,
+              "completion_ms": 6.414955,
+              "dispatch_lateness_ms": 0.046061,
+              "service_time_ms": 6.368894,
+              "completion_from_arrival_ms": 6.414955,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.054122,
+              "completion_ms": 32.836502,
+              "dispatch_lateness_ms": 0.054122,
+              "service_time_ms": 30.78238,
+              "completion_from_arrival_ms": 30.836502,
+              "offset_bytes": 272629760,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.05503,
+              "completion_ms": 40.716069,
+              "dispatch_lateness_ms": 0.05503,
+              "service_time_ms": 35.661039,
+              "completion_from_arrival_ms": 35.716069,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.083641,
+              "completion_ms": 93.338206,
+              "dispatch_lateness_ms": 0.083641,
+              "service_time_ms": 83.254565,
+              "completion_from_arrival_ms": 83.338206,
+              "offset_bytes": 343932928,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.058639,
+              "completion_ms": 39.023694,
+              "dispatch_lateness_ms": 0.058639,
+              "service_time_ms": 23.965055,
+              "completion_from_arrival_ms": 24.023694,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 4,
+      "condition_order": [
+        "demand_only",
+        "mixed"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 255852544,
+        "mixed": 0
+      },
+      "conditions": {
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 21.712785,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.013645,
+              "completion_ms": 6.388826,
+              "dispatch_lateness_ms": 0.013645,
+              "service_time_ms": 6.375181,
+              "completion_from_arrival_ms": 6.388826,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.069358,
+              "completion_ms": 8.013605,
+              "dispatch_lateness_ms": 0.069358,
+              "service_time_ms": 2.944247,
+              "completion_from_arrival_ms": 3.013605,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.069537,
+              "completion_ms": 21.712785,
+              "dispatch_lateness_ms": 0.069537,
+              "service_time_ms": 6.643248,
+              "completion_from_arrival_ms": 6.712785,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 97.960509,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.019236,
+              "completion_ms": 6.761651,
+              "dispatch_lateness_ms": 0.019236,
+              "service_time_ms": 6.742415,
+              "completion_from_arrival_ms": 6.761651,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.012256,
+              "completion_ms": 33.026508,
+              "dispatch_lateness_ms": 0.012256,
+              "service_time_ms": 31.014252,
+              "completion_from_arrival_ms": 31.026508,
+              "offset_bytes": 16777216,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.126014,
+              "completion_ms": 41.376024,
+              "dispatch_lateness_ms": 0.126014,
+              "service_time_ms": 36.25001,
+              "completion_from_arrival_ms": 36.376024,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.032125,
+              "completion_ms": 97.960509,
+              "dispatch_lateness_ms": 0.032125,
+              "service_time_ms": 87.928384,
+              "completion_from_arrival_ms": 87.960509,
+              "offset_bytes": 88080384,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.030346,
+              "completion_ms": 39.682228,
+              "dispatch_lateness_ms": 0.030346,
+              "service_time_ms": 24.651882,
+              "completion_from_arrival_ms": 24.682228,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 5,
+      "condition_order": [
+        "demand_only",
+        "mixed"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 0,
+        "mixed": 255852544
+      },
+      "conditions": {
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 21.994755,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.065656,
+              "completion_ms": 6.88141,
+              "dispatch_lateness_ms": 0.065656,
+              "service_time_ms": 6.815754,
+              "completion_from_arrival_ms": 6.88141,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.056142,
+              "completion_ms": 8.431645,
+              "dispatch_lateness_ms": 0.056142,
+              "service_time_ms": 3.375503,
+              "completion_from_arrival_ms": 3.431645,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.055683,
+              "completion_ms": 21.994755,
+              "dispatch_lateness_ms": 0.055683,
+              "service_time_ms": 6.939072,
+              "completion_from_arrival_ms": 6.994755,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 93.633249,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.192389,
+              "completion_ms": 6.729768,
+              "dispatch_lateness_ms": 0.192389,
+              "service_time_ms": 6.537379,
+              "completion_from_arrival_ms": 6.729768,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.070523,
+              "completion_ms": 32.773928,
+              "dispatch_lateness_ms": 0.070523,
+              "service_time_ms": 30.703405,
+              "completion_from_arrival_ms": 30.773928,
+              "offset_bytes": 272629760,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.073331,
+              "completion_ms": 36.91535,
+              "dispatch_lateness_ms": 0.073331,
+              "service_time_ms": 31.842019,
+              "completion_from_arrival_ms": 31.91535,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.075924,
+              "completion_ms": 93.633249,
+              "dispatch_lateness_ms": 0.075924,
+              "service_time_ms": 83.557325,
+              "completion_from_arrival_ms": 83.633249,
+              "offset_bytes": 343932928,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.123839,
+              "completion_ms": 41.87264,
+              "dispatch_lateness_ms": 0.123839,
+              "service_time_ms": 26.748801,
+              "completion_from_arrival_ms": 26.87264,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 6,
+      "condition_order": [
+        "mixed",
+        "demand_only"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 255852544,
+        "mixed": 0
+      },
+      "conditions": {
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 98.09187,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.026848,
+              "completion_ms": 6.742273,
+              "dispatch_lateness_ms": 0.026848,
+              "service_time_ms": 6.715425,
+              "completion_from_arrival_ms": 6.742273,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.069123,
+              "completion_ms": 32.952079,
+              "dispatch_lateness_ms": 0.069123,
+              "service_time_ms": 30.882956,
+              "completion_from_arrival_ms": 30.952079,
+              "offset_bytes": 16777216,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.05628,
+              "completion_ms": 37.344887,
+              "dispatch_lateness_ms": 0.05628,
+              "service_time_ms": 32.288607,
+              "completion_from_arrival_ms": 32.344887,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.056071,
+              "completion_ms": 98.09187,
+              "dispatch_lateness_ms": 0.056071,
+              "service_time_ms": 88.035799,
+              "completion_from_arrival_ms": 88.09187,
+              "offset_bytes": 88080384,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.072474,
+              "completion_ms": 94.196678,
+              "dispatch_lateness_ms": 0.072474,
+              "service_time_ms": 79.124204,
+              "completion_from_arrival_ms": 79.196678,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 21.716956,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.039352,
+              "completion_ms": 6.612763,
+              "dispatch_lateness_ms": 0.039352,
+              "service_time_ms": 6.573411,
+              "completion_from_arrival_ms": 6.612763,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.058167,
+              "completion_ms": 8.063407,
+              "dispatch_lateness_ms": 0.058167,
+              "service_time_ms": 3.00524,
+              "completion_from_arrival_ms": 3.063407,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.093536,
+              "completion_ms": 21.716956,
+              "dispatch_lateness_ms": 0.093536,
+              "service_time_ms": 6.62342,
+              "completion_from_arrival_ms": 6.716956,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 7,
+      "condition_order": [
+        "mixed",
+        "demand_only"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 0,
+        "mixed": 255852544
+      },
+      "conditions": {
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 93.085163,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.073243,
+              "completion_ms": 6.841615,
+              "dispatch_lateness_ms": 0.073243,
+              "service_time_ms": 6.768372,
+              "completion_from_arrival_ms": 6.841615,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.072742,
+              "completion_ms": 32.446952,
+              "dispatch_lateness_ms": 0.072742,
+              "service_time_ms": 30.37421,
+              "completion_from_arrival_ms": 30.446952,
+              "offset_bytes": 272629760,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.069494,
+              "completion_ms": 34.09182,
+              "dispatch_lateness_ms": 0.069494,
+              "service_time_ms": 29.022326,
+              "completion_from_arrival_ms": 29.09182,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.071193,
+              "completion_ms": 93.085163,
+              "dispatch_lateness_ms": 0.071193,
+              "service_time_ms": 83.01397,
+              "completion_from_arrival_ms": 83.085163,
+              "offset_bytes": 343932928,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.072662,
+              "completion_ms": 78.305452,
+              "dispatch_lateness_ms": 0.072662,
+              "service_time_ms": 63.23279,
+              "completion_from_arrival_ms": 63.305452,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 24.232049,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.014618,
+              "completion_ms": 6.836704,
+              "dispatch_lateness_ms": 0.014618,
+              "service_time_ms": 6.822086,
+              "completion_from_arrival_ms": 6.836704,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.058411,
+              "completion_ms": 8.289412,
+              "dispatch_lateness_ms": 0.058411,
+              "service_time_ms": 3.231001,
+              "completion_from_arrival_ms": 3.289412,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.140163,
+              "completion_ms": 24.232049,
+              "dispatch_lateness_ms": 0.140163,
+              "service_time_ms": 9.091886,
+              "completion_from_arrival_ms": 9.232049,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 8,
+      "condition_order": [
+        "mixed",
+        "demand_only"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 255852544,
+        "mixed": 0
+      },
+      "conditions": {
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 98.703275,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.092184,
+              "completion_ms": 6.812912,
+              "dispatch_lateness_ms": 0.092184,
+              "service_time_ms": 6.720728,
+              "completion_from_arrival_ms": 6.812912,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.054945,
+              "completion_ms": 33.649711,
+              "dispatch_lateness_ms": 0.054945,
+              "service_time_ms": 31.594766,
+              "completion_from_arrival_ms": 31.649711,
+              "offset_bytes": 16777216,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.055685,
+              "completion_ms": 38.17604,
+              "dispatch_lateness_ms": 0.055685,
+              "service_time_ms": 33.120355,
+              "completion_from_arrival_ms": 33.17604,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.055842,
+              "completion_ms": 98.703275,
+              "dispatch_lateness_ms": 0.055842,
+              "service_time_ms": 88.647433,
+              "completion_from_arrival_ms": 88.703275,
+              "offset_bytes": 88080384,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.070294,
+              "completion_ms": 43.230558,
+              "dispatch_lateness_ms": 0.070294,
+              "service_time_ms": 28.160264,
+              "completion_from_arrival_ms": 28.230558,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 21.873633,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.014008,
+              "completion_ms": 6.380676,
+              "dispatch_lateness_ms": 0.014008,
+              "service_time_ms": 6.366668,
+              "completion_from_arrival_ms": 6.380676,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.157516,
+              "completion_ms": 7.965767,
+              "dispatch_lateness_ms": 0.157516,
+              "service_time_ms": 2.808251,
+              "completion_from_arrival_ms": 2.965767,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.087009,
+              "completion_ms": 21.873633,
+              "dispatch_lateness_ms": 0.087009,
+              "service_time_ms": 6.786624,
+              "completion_from_arrival_ms": 6.873633,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 9,
+      "condition_order": [
+        "mixed",
+        "demand_only"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 0,
+        "mixed": 255852544
+      },
+      "conditions": {
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 94.265426,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.055019,
+              "completion_ms": 6.422255,
+              "dispatch_lateness_ms": 0.055019,
+              "service_time_ms": 6.367236,
+              "completion_from_arrival_ms": 6.422255,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.059074,
+              "completion_ms": 32.272816,
+              "dispatch_lateness_ms": 0.059074,
+              "service_time_ms": 30.213742,
+              "completion_from_arrival_ms": 30.272816,
+              "offset_bytes": 272629760,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.124977,
+              "completion_ms": 64.424179,
+              "dispatch_lateness_ms": 0.124977,
+              "service_time_ms": 59.299202,
+              "completion_from_arrival_ms": 59.424179,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.070192,
+              "completion_ms": 94.265426,
+              "dispatch_lateness_ms": 0.070192,
+              "service_time_ms": 84.195234,
+              "completion_from_arrival_ms": 84.265426,
+              "offset_bytes": 343932928,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.055358,
+              "completion_ms": 79.30924,
+              "dispatch_lateness_ms": 0.055358,
+              "service_time_ms": 64.253882,
+              "completion_from_arrival_ms": 64.30924,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 21.999206,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.061702,
+              "completion_ms": 6.818886,
+              "dispatch_lateness_ms": 0.061702,
+              "service_time_ms": 6.757184,
+              "completion_from_arrival_ms": 6.818886,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.069111,
+              "completion_ms": 8.443435,
+              "dispatch_lateness_ms": 0.069111,
+              "service_time_ms": 3.374324,
+              "completion_from_arrival_ms": 3.443435,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.082959,
+              "completion_ms": 21.999206,
+              "dispatch_lateness_ms": 0.082959,
+              "service_time_ms": 6.916247,
+              "completion_from_arrival_ms": 6.999206,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 10,
+      "condition_order": [
+        "mixed",
+        "demand_only"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 255852544,
+        "mixed": 0
+      },
+      "conditions": {
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 99.315746,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.071933,
+              "completion_ms": 6.836568,
+              "dispatch_lateness_ms": 0.071933,
+              "service_time_ms": 6.764635,
+              "completion_from_arrival_ms": 6.836568,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.067503,
+              "completion_ms": 33.40291,
+              "dispatch_lateness_ms": 0.067503,
+              "service_time_ms": 31.335407,
+              "completion_from_arrival_ms": 31.40291,
+              "offset_bytes": 16777216,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.071009,
+              "completion_ms": 69.252648,
+              "dispatch_lateness_ms": 0.071009,
+              "service_time_ms": 64.181639,
+              "completion_from_arrival_ms": 64.252648,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.079178,
+              "completion_ms": 92.509377,
+              "dispatch_lateness_ms": 0.079178,
+              "service_time_ms": 82.430199,
+              "completion_from_arrival_ms": 82.509377,
+              "offset_bytes": 88080384,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.082701,
+              "completion_ms": 99.315746,
+              "dispatch_lateness_ms": 0.082701,
+              "service_time_ms": 84.233045,
+              "completion_from_arrival_ms": 84.315746,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 21.786334,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.01517,
+              "completion_ms": 6.363752,
+              "dispatch_lateness_ms": 0.01517,
+              "service_time_ms": 6.348582,
+              "completion_from_arrival_ms": 6.363752,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.055702,
+              "completion_ms": 7.936176,
+              "dispatch_lateness_ms": 0.055702,
+              "service_time_ms": 2.880474,
+              "completion_from_arrival_ms": 2.936176,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.073707,
+              "completion_ms": 21.786334,
+              "dispatch_lateness_ms": 0.073707,
+              "service_time_ms": 6.712627,
+              "completion_from_arrival_ms": 6.786334,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 11,
+      "condition_order": [
+        "mixed",
+        "demand_only"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 0,
+        "mixed": 255852544
+      },
+      "conditions": {
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 93.452514,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.0702,
+              "completion_ms": 6.490256,
+              "dispatch_lateness_ms": 0.0702,
+              "service_time_ms": 6.420056,
+              "completion_from_arrival_ms": 6.490256,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.054747,
+              "completion_ms": 32.793128,
+              "dispatch_lateness_ms": 0.054747,
+              "service_time_ms": 30.738381,
+              "completion_from_arrival_ms": 30.793128,
+              "offset_bytes": 272629760,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.059454,
+              "completion_ms": 37.007864,
+              "dispatch_lateness_ms": 0.059454,
+              "service_time_ms": 31.94841,
+              "completion_from_arrival_ms": 32.007864,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.058765,
+              "completion_ms": 88.211579,
+              "dispatch_lateness_ms": 0.058765,
+              "service_time_ms": 78.152814,
+              "completion_from_arrival_ms": 78.211579,
+              "offset_bytes": 343932928,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.064123,
+              "completion_ms": 93.452514,
+              "dispatch_lateness_ms": 0.064123,
+              "service_time_ms": 78.388391,
+              "completion_from_arrival_ms": 78.452514,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 22.0205,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.012762,
+              "completion_ms": 6.779181,
+              "dispatch_lateness_ms": 0.012762,
+              "service_time_ms": 6.766419,
+              "completion_from_arrival_ms": 6.779181,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.05783,
+              "completion_ms": 8.303378,
+              "dispatch_lateness_ms": 0.05783,
+              "service_time_ms": 3.245548,
+              "completion_from_arrival_ms": 3.303378,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.058532,
+              "completion_ms": 22.0205,
+              "dispatch_lateness_ms": 0.058532,
+              "service_time_ms": 6.961968,
+              "completion_from_arrival_ms": 7.0205,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 12,
+      "condition_order": [
+        "mixed",
+        "demand_only"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 255852544,
+        "mixed": 0
+      },
+      "conditions": {
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 99.102253,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.014766,
+              "completion_ms": 6.707288,
+              "dispatch_lateness_ms": 0.014766,
+              "service_time_ms": 6.692522,
+              "completion_from_arrival_ms": 6.707288,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.056955,
+              "completion_ms": 33.791594,
+              "dispatch_lateness_ms": 0.056955,
+              "service_time_ms": 31.734639,
+              "completion_from_arrival_ms": 31.791594,
+              "offset_bytes": 16777216,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.059219,
+              "completion_ms": 90.503157,
+              "dispatch_lateness_ms": 0.059219,
+              "service_time_ms": 85.443938,
+              "completion_from_arrival_ms": 85.503157,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.05706,
+              "completion_ms": 94.013874,
+              "dispatch_lateness_ms": 0.05706,
+              "service_time_ms": 83.956814,
+              "completion_from_arrival_ms": 84.013874,
+              "offset_bytes": 88080384,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.060938,
+              "completion_ms": 99.102253,
+              "dispatch_lateness_ms": 0.060938,
+              "service_time_ms": 84.041315,
+              "completion_from_arrival_ms": 84.102253,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 21.819175,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.013795,
+              "completion_ms": 6.377334,
+              "dispatch_lateness_ms": 0.013795,
+              "service_time_ms": 6.363539,
+              "completion_from_arrival_ms": 6.377334,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.067638,
+              "completion_ms": 8.0236,
+              "dispatch_lateness_ms": 0.067638,
+              "service_time_ms": 2.955962,
+              "completion_from_arrival_ms": 3.0236,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.086438,
+              "completion_ms": 21.819175,
+              "dispatch_lateness_ms": 0.086438,
+              "service_time_ms": 6.732737,
+              "completion_from_arrival_ms": 6.819175,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 13,
+      "condition_order": [
+        "demand_only",
+        "mixed"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 0,
+        "mixed": 255852544
+      },
+      "conditions": {
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 22.002336,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.012827,
+              "completion_ms": 6.741366,
+              "dispatch_lateness_ms": 0.012827,
+              "service_time_ms": 6.728539,
+              "completion_from_arrival_ms": 6.741366,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.056433,
+              "completion_ms": 8.290392,
+              "dispatch_lateness_ms": 0.056433,
+              "service_time_ms": 3.233959,
+              "completion_from_arrival_ms": 3.290392,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.085112,
+              "completion_ms": 22.002336,
+              "dispatch_lateness_ms": 0.085112,
+              "service_time_ms": 6.917224,
+              "completion_from_arrival_ms": 7.002336,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 93.202578,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.054189,
+              "completion_ms": 6.399576,
+              "dispatch_lateness_ms": 0.054189,
+              "service_time_ms": 6.345387,
+              "completion_from_arrival_ms": 6.399576,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.068445,
+              "completion_ms": 32.367072,
+              "dispatch_lateness_ms": 0.068445,
+              "service_time_ms": 30.298627,
+              "completion_from_arrival_ms": 30.367072,
+              "offset_bytes": 272629760,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.070344,
+              "completion_ms": 36.500585,
+              "dispatch_lateness_ms": 0.070344,
+              "service_time_ms": 31.430241,
+              "completion_from_arrival_ms": 31.500585,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.056252,
+              "completion_ms": 93.202578,
+              "dispatch_lateness_ms": 0.056252,
+              "service_time_ms": 83.146326,
+              "completion_from_arrival_ms": 83.202578,
+              "offset_bytes": 343932928,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.069589,
+              "completion_ms": 66.631232,
+              "dispatch_lateness_ms": 0.069589,
+              "service_time_ms": 51.561643,
+              "completion_from_arrival_ms": 51.631232,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 14,
+      "condition_order": [
+        "mixed",
+        "demand_only"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 255852544,
+        "mixed": 0
+      },
+      "conditions": {
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 99.375144,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.073676,
+              "completion_ms": 6.806181,
+              "dispatch_lateness_ms": 0.073676,
+              "service_time_ms": 6.732505,
+              "completion_from_arrival_ms": 6.806181,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.066752,
+              "completion_ms": 99.375144,
+              "dispatch_lateness_ms": 0.066752,
+              "service_time_ms": 97.308392,
+              "completion_from_arrival_ms": 97.375144,
+              "offset_bytes": 16777216,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.071499,
+              "completion_ms": 28.397239,
+              "dispatch_lateness_ms": 0.071499,
+              "service_time_ms": 23.32574,
+              "completion_from_arrival_ms": 23.397239,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.075208,
+              "completion_ms": 95.244671,
+              "dispatch_lateness_ms": 0.075208,
+              "service_time_ms": 85.169463,
+              "completion_from_arrival_ms": 85.244671,
+              "offset_bytes": 88080384,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.075227,
+              "completion_ms": 44.954506,
+              "dispatch_lateness_ms": 0.075227,
+              "service_time_ms": 29.879279,
+              "completion_from_arrival_ms": 29.954506,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 21.928354,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.014471,
+              "completion_ms": 6.357986,
+              "dispatch_lateness_ms": 0.014471,
+              "service_time_ms": 6.343515,
+              "completion_from_arrival_ms": 6.357986,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.068958,
+              "completion_ms": 7.95653,
+              "dispatch_lateness_ms": 0.068958,
+              "service_time_ms": 2.887572,
+              "completion_from_arrival_ms": 2.95653,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.085495,
+              "completion_ms": 21.928354,
+              "dispatch_lateness_ms": 0.085495,
+              "service_time_ms": 6.842859,
+              "completion_from_arrival_ms": 6.928354,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 15,
+      "condition_order": [
+        "demand_only",
+        "mixed"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 0,
+        "mixed": 255852544
+      },
+      "conditions": {
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 22.050539,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.015206,
+              "completion_ms": 6.752222,
+              "dispatch_lateness_ms": 0.015206,
+              "service_time_ms": 6.737016,
+              "completion_from_arrival_ms": 6.752222,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.057748,
+              "completion_ms": 8.279797,
+              "dispatch_lateness_ms": 0.057748,
+              "service_time_ms": 3.222049,
+              "completion_from_arrival_ms": 3.279797,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.082285,
+              "completion_ms": 22.050539,
+              "dispatch_lateness_ms": 0.082285,
+              "service_time_ms": 6.968254,
+              "completion_from_arrival_ms": 7.050539,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 92.829095,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.029507,
+              "completion_ms": 6.395073,
+              "dispatch_lateness_ms": 0.029507,
+              "service_time_ms": 6.365566,
+              "completion_from_arrival_ms": 6.395073,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.054212,
+              "completion_ms": 32.212287,
+              "dispatch_lateness_ms": 0.054212,
+              "service_time_ms": 30.158075,
+              "completion_from_arrival_ms": 30.212287,
+              "offset_bytes": 272629760,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.057843,
+              "completion_ms": 37.469504,
+              "dispatch_lateness_ms": 0.057843,
+              "service_time_ms": 32.411661,
+              "completion_from_arrival_ms": 32.469504,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.055605,
+              "completion_ms": 92.829095,
+              "dispatch_lateness_ms": 0.055605,
+              "service_time_ms": 82.77349,
+              "completion_from_arrival_ms": 82.829095,
+              "offset_bytes": 343932928,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.060358,
+              "completion_ms": 42.591604,
+              "dispatch_lateness_ms": 0.060358,
+              "service_time_ms": 27.531246,
+              "completion_from_arrival_ms": 27.591604,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 16,
+      "condition_order": [
+        "mixed",
+        "demand_only"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 255852544,
+        "mixed": 0
+      },
+      "conditions": {
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 97.877513,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.015714,
+              "completion_ms": 6.815092,
+              "dispatch_lateness_ms": 0.015714,
+              "service_time_ms": 6.799378,
+              "completion_from_arrival_ms": 6.815092,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.069092,
+              "completion_ms": 32.859631,
+              "dispatch_lateness_ms": 0.069092,
+              "service_time_ms": 30.790539,
+              "completion_from_arrival_ms": 30.859631,
+              "offset_bytes": 16777216,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.061344,
+              "completion_ms": 37.104287,
+              "dispatch_lateness_ms": 0.061344,
+              "service_time_ms": 32.042943,
+              "completion_from_arrival_ms": 32.104287,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.110617,
+              "completion_ms": 97.877513,
+              "dispatch_lateness_ms": 0.110617,
+              "service_time_ms": 87.766896,
+              "completion_from_arrival_ms": 87.877513,
+              "offset_bytes": 88080384,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.069254,
+              "completion_ms": 94.005162,
+              "dispatch_lateness_ms": 0.069254,
+              "service_time_ms": 78.935908,
+              "completion_from_arrival_ms": 79.005162,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 21.876811,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.01337,
+              "completion_ms": 6.402295,
+              "dispatch_lateness_ms": 0.01337,
+              "service_time_ms": 6.388925,
+              "completion_from_arrival_ms": 6.402295,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.069214,
+              "completion_ms": 8.001172,
+              "dispatch_lateness_ms": 0.069214,
+              "service_time_ms": 2.931958,
+              "completion_from_arrival_ms": 3.001172,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.059728,
+              "completion_ms": 21.876811,
+              "dispatch_lateness_ms": 0.059728,
+              "service_time_ms": 6.817083,
+              "completion_from_arrival_ms": 6.876811,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 17,
+      "condition_order": [
+        "demand_only",
+        "mixed"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 0,
+        "mixed": 255852544
+      },
+      "conditions": {
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 22.045122,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.011915,
+              "completion_ms": 6.764155,
+              "dispatch_lateness_ms": 0.011915,
+              "service_time_ms": 6.75224,
+              "completion_from_arrival_ms": 6.764155,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.060805,
+              "completion_ms": 8.313624,
+              "dispatch_lateness_ms": 0.060805,
+              "service_time_ms": 3.252819,
+              "completion_from_arrival_ms": 3.313624,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.081755,
+              "completion_ms": 22.045122,
+              "dispatch_lateness_ms": 0.081755,
+              "service_time_ms": 6.963367,
+              "completion_from_arrival_ms": 7.045122,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 94.26404,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.101311,
+              "completion_ms": 6.496974,
+              "dispatch_lateness_ms": 0.101311,
+              "service_time_ms": 6.395663,
+              "completion_from_arrival_ms": 6.496974,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.074005,
+              "completion_ms": 49.119578,
+              "dispatch_lateness_ms": 0.074005,
+              "service_time_ms": 47.045573,
+              "completion_from_arrival_ms": 47.119578,
+              "offset_bytes": 272629760,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.008422,
+              "completion_ms": 19.168376,
+              "dispatch_lateness_ms": 0.008422,
+              "service_time_ms": 14.159954,
+              "completion_from_arrival_ms": 14.168376,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.007377,
+              "completion_ms": 94.26404,
+              "dispatch_lateness_ms": 0.007377,
+              "service_time_ms": 84.256663,
+              "completion_from_arrival_ms": 84.26404,
+              "offset_bytes": 343932928,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.009605,
+              "completion_ms": 38.49857,
+              "dispatch_lateness_ms": 0.009605,
+              "service_time_ms": 23.488965,
+              "completion_from_arrival_ms": 23.49857,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 18,
+      "condition_order": [
+        "demand_only",
+        "mixed"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 255852544,
+        "mixed": 0
+      },
+      "conditions": {
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 21.852119,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.059891,
+              "completion_ms": 6.464962,
+              "dispatch_lateness_ms": 0.059891,
+              "service_time_ms": 6.405071,
+              "completion_from_arrival_ms": 6.464962,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.101694,
+              "completion_ms": 8.034939,
+              "dispatch_lateness_ms": 0.101694,
+              "service_time_ms": 2.933245,
+              "completion_from_arrival_ms": 3.034939,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.143088,
+              "completion_ms": 21.852119,
+              "dispatch_lateness_ms": 0.143088,
+              "service_time_ms": 6.709031,
+              "completion_from_arrival_ms": 6.852119,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 98.005729,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.10686,
+              "completion_ms": 6.867651,
+              "dispatch_lateness_ms": 0.10686,
+              "service_time_ms": 6.760791,
+              "completion_from_arrival_ms": 6.867651,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.076575,
+              "completion_ms": 33.119812,
+              "dispatch_lateness_ms": 0.076575,
+              "service_time_ms": 31.043237,
+              "completion_from_arrival_ms": 31.119812,
+              "offset_bytes": 16777216,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.072314,
+              "completion_ms": 73.83374,
+              "dispatch_lateness_ms": 0.072314,
+              "service_time_ms": 68.761426,
+              "completion_from_arrival_ms": 68.83374,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.074602,
+              "completion_ms": 98.005729,
+              "dispatch_lateness_ms": 0.074602,
+              "service_time_ms": 87.931127,
+              "completion_from_arrival_ms": 88.005729,
+              "offset_bytes": 88080384,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.057457,
+              "completion_ms": 72.365236,
+              "dispatch_lateness_ms": 0.057457,
+              "service_time_ms": 57.307779,
+              "completion_from_arrival_ms": 57.365236,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 19,
+      "condition_order": [
+        "demand_only",
+        "mixed"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 0,
+        "mixed": 255852544
+      },
+      "conditions": {
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 22.018229,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.014183,
+              "completion_ms": 6.781314,
+              "dispatch_lateness_ms": 0.014183,
+              "service_time_ms": 6.767131,
+              "completion_from_arrival_ms": 6.781314,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.055793,
+              "completion_ms": 8.292786,
+              "dispatch_lateness_ms": 0.055793,
+              "service_time_ms": 3.236993,
+              "completion_from_arrival_ms": 3.292786,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.064984,
+              "completion_ms": 22.018229,
+              "dispatch_lateness_ms": 0.064984,
+              "service_time_ms": 6.953245,
+              "completion_from_arrival_ms": 7.018229,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 93.097353,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.052364,
+              "completion_ms": 6.390875,
+              "dispatch_lateness_ms": 0.052364,
+              "service_time_ms": 6.338511,
+              "completion_from_arrival_ms": 6.390875,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.113766,
+              "completion_ms": 32.476695,
+              "dispatch_lateness_ms": 0.113766,
+              "service_time_ms": 30.362929,
+              "completion_from_arrival_ms": 30.476695,
+              "offset_bytes": 272629760,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.075157,
+              "completion_ms": 40.434877,
+              "dispatch_lateness_ms": 0.075157,
+              "service_time_ms": 35.35972,
+              "completion_from_arrival_ms": 35.434877,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.07288,
+              "completion_ms": 93.097353,
+              "dispatch_lateness_ms": 0.07288,
+              "service_time_ms": 83.024473,
+              "completion_from_arrival_ms": 83.097353,
+              "offset_bytes": 343932928,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.132649,
+              "completion_ms": 38.736175,
+              "dispatch_lateness_ms": 0.132649,
+              "service_time_ms": 23.603526,
+              "completion_from_arrival_ms": 23.736175,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 20,
+      "condition_order": [
+        "demand_only",
+        "mixed"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 255852544,
+        "mixed": 0
+      },
+      "conditions": {
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 21.970736,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.014857,
+              "completion_ms": 6.374552,
+              "dispatch_lateness_ms": 0.014857,
+              "service_time_ms": 6.359695,
+              "completion_from_arrival_ms": 6.374552,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.081804,
+              "completion_ms": 8.058848,
+              "dispatch_lateness_ms": 0.081804,
+              "service_time_ms": 2.977044,
+              "completion_from_arrival_ms": 3.058848,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.077324,
+              "completion_ms": 21.970736,
+              "dispatch_lateness_ms": 0.077324,
+              "service_time_ms": 6.893412,
+              "completion_from_arrival_ms": 6.970736,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 97.915677,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.015758,
+              "completion_ms": 6.784753,
+              "dispatch_lateness_ms": 0.015758,
+              "service_time_ms": 6.768995,
+              "completion_from_arrival_ms": 6.784753,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.069319,
+              "completion_ms": 33.112683,
+              "dispatch_lateness_ms": 0.069319,
+              "service_time_ms": 31.043364,
+              "completion_from_arrival_ms": 31.112683,
+              "offset_bytes": 16777216,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.056494,
+              "completion_ms": 41.305342,
+              "dispatch_lateness_ms": 0.056494,
+              "service_time_ms": 36.248848,
+              "completion_from_arrival_ms": 36.305342,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.085831,
+              "completion_ms": 97.915677,
+              "dispatch_lateness_ms": 0.085831,
+              "service_time_ms": 87.829846,
+              "completion_from_arrival_ms": 87.915677,
+              "offset_bytes": 88080384,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.07525,
+              "completion_ms": 39.747227,
+              "dispatch_lateness_ms": 0.07525,
+              "service_time_ms": 24.671977,
+              "completion_from_arrival_ms": 24.747227,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 21,
+      "condition_order": [
+        "demand_only",
+        "mixed"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 0,
+        "mixed": 255852544
+      },
+      "conditions": {
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 22.020684,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.014192,
+              "completion_ms": 6.783652,
+              "dispatch_lateness_ms": 0.014192,
+              "service_time_ms": 6.76946,
+              "completion_from_arrival_ms": 6.783652,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.058163,
+              "completion_ms": 8.333087,
+              "dispatch_lateness_ms": 0.058163,
+              "service_time_ms": 3.274924,
+              "completion_from_arrival_ms": 3.333087,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.082689,
+              "completion_ms": 22.020684,
+              "dispatch_lateness_ms": 0.082689,
+              "service_time_ms": 6.937995,
+              "completion_from_arrival_ms": 7.020684,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 93.362803,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.070104,
+              "completion_ms": 6.456689,
+              "dispatch_lateness_ms": 0.070104,
+              "service_time_ms": 6.386585,
+              "completion_from_arrival_ms": 6.456689,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.088948,
+              "completion_ms": 32.788763,
+              "dispatch_lateness_ms": 0.088948,
+              "service_time_ms": 30.699815,
+              "completion_from_arrival_ms": 30.788763,
+              "offset_bytes": 272629760,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.080839,
+              "completion_ms": 85.423031,
+              "dispatch_lateness_ms": 0.080839,
+              "service_time_ms": 80.342192,
+              "completion_from_arrival_ms": 80.423031,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.057825,
+              "completion_ms": 93.362803,
+              "dispatch_lateness_ms": 0.057825,
+              "service_time_ms": 83.304978,
+              "completion_from_arrival_ms": 83.362803,
+              "offset_bytes": 343932928,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.083575,
+              "completion_ms": 91.69988,
+              "dispatch_lateness_ms": 0.083575,
+              "service_time_ms": 76.616305,
+              "completion_from_arrival_ms": 76.69988,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 22,
+      "condition_order": [
+        "demand_only",
+        "mixed"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 255852544,
+        "mixed": 0
+      },
+      "conditions": {
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 21.738401,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.013439,
+              "completion_ms": 6.387157,
+              "dispatch_lateness_ms": 0.013439,
+              "service_time_ms": 6.373718,
+              "completion_from_arrival_ms": 6.387157,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.05705,
+              "completion_ms": 7.999844,
+              "dispatch_lateness_ms": 0.05705,
+              "service_time_ms": 2.942794,
+              "completion_from_arrival_ms": 2.999844,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.08469,
+              "completion_ms": 21.738401,
+              "dispatch_lateness_ms": 0.08469,
+              "service_time_ms": 6.653711,
+              "completion_from_arrival_ms": 6.738401,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 99.06101,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.061177,
+              "completion_ms": 6.772719,
+              "dispatch_lateness_ms": 0.061177,
+              "service_time_ms": 6.711542,
+              "completion_from_arrival_ms": 6.772719,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.057597,
+              "completion_ms": 32.997141,
+              "dispatch_lateness_ms": 0.057597,
+              "service_time_ms": 30.939544,
+              "completion_from_arrival_ms": 30.997141,
+              "offset_bytes": 16777216,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.076566,
+              "completion_ms": 38.672234,
+              "dispatch_lateness_ms": 0.076566,
+              "service_time_ms": 33.595668,
+              "completion_from_arrival_ms": 33.672234,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.069718,
+              "completion_ms": 99.06101,
+              "dispatch_lateness_ms": 0.069718,
+              "service_time_ms": 88.991292,
+              "completion_from_arrival_ms": 89.06101,
+              "offset_bytes": 88080384,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.05762,
+              "completion_ms": 56.146985,
+              "dispatch_lateness_ms": 0.05762,
+              "service_time_ms": 41.089365,
+              "completion_from_arrival_ms": 41.146985,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 23,
+      "condition_order": [
+        "mixed",
+        "demand_only"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 0,
+        "mixed": 255852544
+      },
+      "conditions": {
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 93.131846,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.11503,
+              "completion_ms": 6.629826,
+              "dispatch_lateness_ms": 0.11503,
+              "service_time_ms": 6.514796,
+              "completion_from_arrival_ms": 6.629826,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.058598,
+              "completion_ms": 32.52834,
+              "dispatch_lateness_ms": 0.058598,
+              "service_time_ms": 30.469742,
+              "completion_from_arrival_ms": 30.52834,
+              "offset_bytes": 272629760,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.08018,
+              "completion_ms": 76.957295,
+              "dispatch_lateness_ms": 0.08018,
+              "service_time_ms": 71.877115,
+              "completion_from_arrival_ms": 71.957295,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.075547,
+              "completion_ms": 93.131846,
+              "dispatch_lateness_ms": 0.075547,
+              "service_time_ms": 83.056299,
+              "completion_from_arrival_ms": 83.131846,
+              "offset_bytes": 343932928,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.079148,
+              "completion_ms": 60.527493,
+              "dispatch_lateness_ms": 0.079148,
+              "service_time_ms": 45.448345,
+              "completion_from_arrival_ms": 45.527493,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 22.466445,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.06794,
+              "completion_ms": 6.822584,
+              "dispatch_lateness_ms": 0.06794,
+              "service_time_ms": 6.754644,
+              "completion_from_arrival_ms": 6.822584,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.070569,
+              "completion_ms": 8.339231,
+              "dispatch_lateness_ms": 0.070569,
+              "service_time_ms": 3.268662,
+              "completion_from_arrival_ms": 3.339231,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.082291,
+              "completion_ms": 22.466445,
+              "dispatch_lateness_ms": 0.082291,
+              "service_time_ms": 7.384154,
+              "completion_from_arrival_ms": 7.466445,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 24,
+      "condition_order": [
+        "demand_only",
+        "mixed"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 255852544,
+        "mixed": 0
+      },
+      "conditions": {
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 21.734713,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.013274,
+              "completion_ms": 6.431902,
+              "dispatch_lateness_ms": 0.013274,
+              "service_time_ms": 6.418628,
+              "completion_from_arrival_ms": 6.431902,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.080171,
+              "completion_ms": 7.960793,
+              "dispatch_lateness_ms": 0.080171,
+              "service_time_ms": 2.880622,
+              "completion_from_arrival_ms": 2.960793,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.073752,
+              "completion_ms": 21.734713,
+              "dispatch_lateness_ms": 0.073752,
+              "service_time_ms": 6.660961,
+              "completion_from_arrival_ms": 6.734713,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 97.712594,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.077415,
+              "completion_ms": 6.812484,
+              "dispatch_lateness_ms": 0.077415,
+              "service_time_ms": 6.735069,
+              "completion_from_arrival_ms": 6.812484,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.081901,
+              "completion_ms": 32.93399,
+              "dispatch_lateness_ms": 0.081901,
+              "service_time_ms": 30.852089,
+              "completion_from_arrival_ms": 30.93399,
+              "offset_bytes": 16777216,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.070892,
+              "completion_ms": 41.075523,
+              "dispatch_lateness_ms": 0.070892,
+              "service_time_ms": 36.004631,
+              "completion_from_arrival_ms": 36.075523,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.056981,
+              "completion_ms": 97.712594,
+              "dispatch_lateness_ms": 0.056981,
+              "service_time_ms": 87.655613,
+              "completion_from_arrival_ms": 87.712594,
+              "offset_bytes": 88080384,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.057563,
+              "completion_ms": 39.573281,
+              "dispatch_lateness_ms": 0.057563,
+              "service_time_ms": 24.515718,
+              "completion_from_arrival_ms": 24.573281,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 25,
+      "condition_order": [
+        "mixed",
+        "demand_only"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 0,
+        "mixed": 255852544
+      },
+      "conditions": {
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 92.929038,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.139986,
+              "completion_ms": 6.559528,
+              "dispatch_lateness_ms": 0.139986,
+              "service_time_ms": 6.419542,
+              "completion_from_arrival_ms": 6.559528,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.055491,
+              "completion_ms": 32.486348,
+              "dispatch_lateness_ms": 0.055491,
+              "service_time_ms": 30.430857,
+              "completion_from_arrival_ms": 30.486348,
+              "offset_bytes": 272629760,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.056089,
+              "completion_ms": 36.282705,
+              "dispatch_lateness_ms": 0.056089,
+              "service_time_ms": 31.226616,
+              "completion_from_arrival_ms": 31.282705,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.059828,
+              "completion_ms": 92.929038,
+              "dispatch_lateness_ms": 0.059828,
+              "service_time_ms": 82.86921,
+              "completion_from_arrival_ms": 82.929038,
+              "offset_bytes": 343932928,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.071249,
+              "completion_ms": 41.371395,
+              "dispatch_lateness_ms": 0.071249,
+              "service_time_ms": 26.300146,
+              "completion_from_arrival_ms": 26.371395,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 22.073443,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.014511,
+              "completion_ms": 6.776263,
+              "dispatch_lateness_ms": 0.014511,
+              "service_time_ms": 6.761752,
+              "completion_from_arrival_ms": 6.776263,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.085499,
+              "completion_ms": 8.307462,
+              "dispatch_lateness_ms": 0.085499,
+              "service_time_ms": 3.221963,
+              "completion_from_arrival_ms": 3.307462,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.07845,
+              "completion_ms": 22.073443,
+              "dispatch_lateness_ms": 0.07845,
+              "service_time_ms": 6.994993,
+              "completion_from_arrival_ms": 7.073443,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 26,
+      "condition_order": [
+        "demand_only",
+        "mixed"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 255852544,
+        "mixed": 0
+      },
+      "conditions": {
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 21.725733,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.014139,
+              "completion_ms": 6.385752,
+              "dispatch_lateness_ms": 0.014139,
+              "service_time_ms": 6.371613,
+              "completion_from_arrival_ms": 6.385752,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.069905,
+              "completion_ms": 8.044162,
+              "dispatch_lateness_ms": 0.069905,
+              "service_time_ms": 2.974257,
+              "completion_from_arrival_ms": 3.044162,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.057588,
+              "completion_ms": 21.725733,
+              "dispatch_lateness_ms": 0.057588,
+              "service_time_ms": 6.668145,
+              "completion_from_arrival_ms": 6.725733,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 98.153173,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.097077,
+              "completion_ms": 6.947619,
+              "dispatch_lateness_ms": 0.097077,
+              "service_time_ms": 6.850542,
+              "completion_from_arrival_ms": 6.947619,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.080664,
+              "completion_ms": 33.328096,
+              "dispatch_lateness_ms": 0.080664,
+              "service_time_ms": 31.247432,
+              "completion_from_arrival_ms": 31.328096,
+              "offset_bytes": 16777216,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.06781,
+              "completion_ms": 41.657244,
+              "dispatch_lateness_ms": 0.06781,
+              "service_time_ms": 36.589434,
+              "completion_from_arrival_ms": 36.657244,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.059988,
+              "completion_ms": 98.153173,
+              "dispatch_lateness_ms": 0.059988,
+              "service_time_ms": 88.093185,
+              "completion_from_arrival_ms": 88.153173,
+              "offset_bytes": 88080384,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.068453,
+              "completion_ms": 39.964809,
+              "dispatch_lateness_ms": 0.068453,
+              "service_time_ms": 24.896356,
+              "completion_from_arrival_ms": 24.964809,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 27,
+      "condition_order": [
+        "mixed",
+        "demand_only"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 0,
+        "mixed": 255852544
+      },
+      "conditions": {
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 93.535532,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.023249,
+              "completion_ms": 6.349988,
+              "dispatch_lateness_ms": 0.023249,
+              "service_time_ms": 6.326739,
+              "completion_from_arrival_ms": 6.349988,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.067639,
+              "completion_ms": 32.932105,
+              "dispatch_lateness_ms": 0.067639,
+              "service_time_ms": 30.864466,
+              "completion_from_arrival_ms": 30.932105,
+              "offset_bytes": 272629760,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.072351,
+              "completion_ms": 36.985691,
+              "dispatch_lateness_ms": 0.072351,
+              "service_time_ms": 31.91334,
+              "completion_from_arrival_ms": 31.985691,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.076008,
+              "completion_ms": 93.535532,
+              "dispatch_lateness_ms": 0.076008,
+              "service_time_ms": 83.459524,
+              "completion_from_arrival_ms": 83.535532,
+              "offset_bytes": 343932928,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.086743,
+              "completion_ms": 42.043224,
+              "dispatch_lateness_ms": 0.086743,
+              "service_time_ms": 26.956481,
+              "completion_from_arrival_ms": 27.043224,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 22.004635,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.013159,
+              "completion_ms": 6.79007,
+              "dispatch_lateness_ms": 0.013159,
+              "service_time_ms": 6.776911,
+              "completion_from_arrival_ms": 6.79007,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.055756,
+              "completion_ms": 8.311367,
+              "dispatch_lateness_ms": 0.055756,
+              "service_time_ms": 3.255611,
+              "completion_from_arrival_ms": 3.311367,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.056415,
+              "completion_ms": 22.004635,
+              "dispatch_lateness_ms": 0.056415,
+              "service_time_ms": 6.94822,
+              "completion_from_arrival_ms": 7.004635,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 28,
+      "condition_order": [
+        "mixed",
+        "demand_only"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 255852544,
+        "mixed": 0
+      },
+      "conditions": {
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 97.976604,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.098091,
+              "completion_ms": 6.843619,
+              "dispatch_lateness_ms": 0.098091,
+              "service_time_ms": 6.745528,
+              "completion_from_arrival_ms": 6.843619,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.079746,
+              "completion_ms": 33.155404,
+              "dispatch_lateness_ms": 0.079746,
+              "service_time_ms": 31.075658,
+              "completion_from_arrival_ms": 31.155404,
+              "offset_bytes": 16777216,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.067723,
+              "completion_ms": 86.504644,
+              "dispatch_lateness_ms": 0.067723,
+              "service_time_ms": 81.436921,
+              "completion_from_arrival_ms": 81.504644,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.055752,
+              "completion_ms": 97.976604,
+              "dispatch_lateness_ms": 0.055752,
+              "service_time_ms": 87.920852,
+              "completion_from_arrival_ms": 87.976604,
+              "offset_bytes": 88080384,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.087139,
+              "completion_ms": 93.240541,
+              "dispatch_lateness_ms": 0.087139,
+              "service_time_ms": 78.153402,
+              "completion_from_arrival_ms": 78.240541,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 21.715985,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.013569,
+              "completion_ms": 6.400469,
+              "dispatch_lateness_ms": 0.013569,
+              "service_time_ms": 6.3869,
+              "completion_from_arrival_ms": 6.400469,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.087922,
+              "completion_ms": 8.016102,
+              "dispatch_lateness_ms": 0.087922,
+              "service_time_ms": 2.92818,
+              "completion_from_arrival_ms": 3.016102,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.081835,
+              "completion_ms": 21.715985,
+              "dispatch_lateness_ms": 0.081835,
+              "service_time_ms": 6.63415,
+              "completion_from_arrival_ms": 6.715985,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 29,
+      "condition_order": [
+        "mixed",
+        "demand_only"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 0,
+        "mixed": 255852544
+      },
+      "conditions": {
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 93.368653,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.102851,
+              "completion_ms": 6.505756,
+              "dispatch_lateness_ms": 0.102851,
+              "service_time_ms": 6.402905,
+              "completion_from_arrival_ms": 6.505756,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.067732,
+              "completion_ms": 32.610707,
+              "dispatch_lateness_ms": 0.067732,
+              "service_time_ms": 30.542975,
+              "completion_from_arrival_ms": 30.610707,
+              "offset_bytes": 272629760,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.05915,
+              "completion_ms": 49.188351,
+              "dispatch_lateness_ms": 0.05915,
+              "service_time_ms": 44.129201,
+              "completion_from_arrival_ms": 44.188351,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.071561,
+              "completion_ms": 93.368653,
+              "dispatch_lateness_ms": 0.071561,
+              "service_time_ms": 83.297092,
+              "completion_from_arrival_ms": 83.368653,
+              "offset_bytes": 343932928,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.061538,
+              "completion_ms": 47.437384,
+              "dispatch_lateness_ms": 0.061538,
+              "service_time_ms": 32.375846,
+              "completion_from_arrival_ms": 32.437384,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 22.040454,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.011931,
+              "completion_ms": 6.773298,
+              "dispatch_lateness_ms": 0.011931,
+              "service_time_ms": 6.761367,
+              "completion_from_arrival_ms": 6.773298,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.075021,
+              "completion_ms": 8.294704,
+              "dispatch_lateness_ms": 0.075021,
+              "service_time_ms": 3.219683,
+              "completion_from_arrival_ms": 3.294704,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.07843,
+              "completion_ms": 22.040454,
+              "dispatch_lateness_ms": 0.07843,
+              "service_time_ms": 6.962024,
+              "completion_from_arrival_ms": 7.040454,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial_id": 30,
+      "condition_order": [
+        "demand_only",
+        "mixed"
+      ],
+      "bank_base_bytes": {
+        "demand_only": 255852544,
+        "mixed": 0
+      },
+      "conditions": {
+        "demand_only": {
+          "condition": "demand_only",
+          "request_count": 3,
+          "makespan_ms": 21.81328,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.017409,
+              "completion_ms": 6.422005,
+              "dispatch_lateness_ms": 0.017409,
+              "service_time_ms": 6.404596,
+              "completion_from_arrival_ms": 6.422005,
+              "offset_bytes": 255852544,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.018399,
+              "completion_ms": 8.04531,
+              "dispatch_lateness_ms": 0.018399,
+              "service_time_ms": 3.026911,
+              "completion_from_arrival_ms": 3.04531,
+              "offset_bytes": 339738624,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.119691,
+              "completion_ms": 21.81328,
+              "dispatch_lateness_ms": 0.119691,
+              "service_time_ms": 6.693589,
+              "completion_from_arrival_ms": 6.81328,
+              "offset_bytes": 478150656,
+              "bytes_read": 16777216
+            }
+          ]
+        },
+        "mixed": {
+          "condition": "mixed",
+          "request_count": 5,
+          "makespan_ms": 98.032921,
+          "requests": [
+            {
+              "request_id": "D1",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 0.0,
+              "actual_start_ms": 0.056746,
+              "completion_ms": 6.777018,
+              "dispatch_lateness_ms": 0.056746,
+              "service_time_ms": 6.720272,
+              "completion_from_arrival_ms": 6.777018,
+              "offset_bytes": 0,
+              "bytes_read": 16777216
+            },
+            {
+              "request_id": "P1",
+              "request_type": "prefetch",
+              "size_bytes": 67108864,
+              "scheduled_arrival_ms": 2.0,
+              "actual_start_ms": 2.060203,
+              "completion_ms": 33.119948,
+              "dispatch_lateness_ms": 0.060203,
+              "service_time_ms": 31.059745,
+              "completion_from_arrival_ms": 31.119948,
+              "offset_bytes": 16777216,
+              "bytes_read": 67108864
+            },
+            {
+              "request_id": "D2",
+              "request_type": "demand",
+              "size_bytes": 4194304,
+              "scheduled_arrival_ms": 5.0,
+              "actual_start_ms": 5.075897,
+              "completion_ms": 37.369959,
+              "dispatch_lateness_ms": 0.075897,
+              "service_time_ms": 32.294062,
+              "completion_from_arrival_ms": 32.369959,
+              "offset_bytes": 83886080,
+              "bytes_read": 4194304
+            },
+            {
+              "request_id": "P2",
+              "request_type": "prefetch",
+              "size_bytes": 134217728,
+              "scheduled_arrival_ms": 10.0,
+              "actual_start_ms": 10.141069,
+              "completion_ms": 98.032921,
+              "dispatch_lateness_ms": 0.141069,
+              "service_time_ms": 87.891852,
+              "completion_from_arrival_ms": 88.032921,
+              "offset_bytes": 88080384,
+              "bytes_read": 134217728
+            },
+            {
+              "request_id": "D3",
+              "request_type": "demand",
+              "size_bytes": 16777216,
+              "scheduled_arrival_ms": 15.0,
+              "actual_start_ms": 15.085792,
+              "completion_ms": 42.473671,
+              "dispatch_lateness_ms": 0.085792,
+              "service_time_ms": 27.387879,
+              "completion_from_arrival_ms": 27.473671,
+              "offset_bytes": 222298112,
+              "bytes_read": 16777216
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "_note": "Host NVMe characterization metadata. The 1.927 GB/s sequential baseline is a separate measurement and is not used to derive the contention-aware admission test. The test uses the direct solo/pair completion-time curve in results/contention_measured.json.",
+  "device": "host laptop (consumer NVMe)",
+  "device_model": "Lexar 512GB SSD",
+  "measured_utc": "2026-12-07T04:33:29Z",
+  "method": {
+    "queue_depth": 1,
+    "ioengine": "preadv+O_DIRECT",
+    "test_file_gib": 1,
+    "samples_per_size": 200,
+    "seq_repeats": 4,
+    "note": "The 1.927 GB/s baseline is retained as provenance only. Do not normalize the payload-curve measurements by this value: the independent 4 MiB request sweep and the 198 MB contention benchmark report different effective rates."
+  },
+  "bandwidth_gbps": 1.927,
+  "latency_us": 99.7,
+  "read_eff_kb": {},
+  "raw": {
+    "4": {
+      "samples": 200,
+      "median_ms": 0.09971399998676134,
+      "p10_ms": 0.0602325999579989,
+      "p90_ms": 0.12183979998781069,
+      "throughput_gb_s": 0.04107748160282218
+    },
+    "16": {
+      "samples": 200,
+      "median_ms": 0.1308905000314553,
+      "p10_ms": 0.10764090004613536,
+      "p90_ms": 0.20199559993443472,
+      "throughput_gb_s": 0.1251733318771235
+    },
+    "64": {
+      "samples": 200,
+      "median_ms": 0.2330584999867824,
+      "p10_ms": 0.16522880004004037,
+      "p90_ms": 0.2954477999651317,
+      "throughput_gb_s": 0.28119978461938433
+    },
+    "128": {
+      "samples": 200,
+      "median_ms": 0.3404999999929714,
+      "p10_ms": 0.21505100005470013,
+      "p90_ms": 0.3943018999393644,
+      "throughput_gb_s": 0.38493979442791654
+    },
+    "256": {
+      "samples": 200,
+      "median_ms": 0.4376930000375978,
+      "p10_ms": 0.27955779991089,
+      "p90_ms": 0.48472329996229746,
+      "throughput_gb_s": 0.5989220754672381
+    },
+    "512": {
+      "samples": 200,
+      "median_ms": 0.5104640000013205,
+      "p10_ms": 0.36782559997163844,
+      "p90_ms": 0.5513784999720883,
+      "throughput_gb_s": 1.0270812437285366
+    },
+    "1024": {
+      "samples": 200,
+      "median_ms": 0.7607955000139555,
+      "p10_ms": 0.6204484000249977,
+      "p90_ms": 0.823130900016622,
+      "throughput_gb_s": 1.3782626211390125
+    },
+    "2048": {
+      "samples": 200,
+      "median_ms": 1.1217939999710325,
+      "p10_ms": 0.9612729999616931,
+      "p90_ms": 1.2302590000217606,
+      "throughput_gb_s": 1.869462664316402
+    },
+    "4096": {
+      "samples": 200,
+      "median_ms": 1.899780999963241,
+      "p10_ms": 1.7197461999899133,
+      "p90_ms": 2.008553999974083,
+      "throughput_gb_s": 2.207782897124014
+    }
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce GTX 1650",
+    "memory_mib": 4096.0,
+    "idle_power_w": 1.07,
+    "power_limit_w": null
+  },
+  "cpu": "x86_64"
+}

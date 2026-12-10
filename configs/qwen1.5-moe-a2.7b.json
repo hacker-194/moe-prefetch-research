@@ -1,0 +1,55 @@
+{
+  "name": "Qwen1.5-MoE-A2.7B",
+  "model": {
+    "layers": 24,
+    "experts_per_layer": 60,
+    "top_k": 4,
+    "expert_params": 9300000,
+    "bits_per_param": 4.5,
+    "attention_params": 900000000,
+    "shared_per_layer": 33750000
+  },
+  "hw": {
+    "vram_gb": 24,
+    "reserved_gb": 12,
+    "ssd": {
+      "bandwidth_gbps": 7.0,
+      "latency_us": 80.0,
+      "read_eff_kb": {
+        "4": 0.15,
+        "16": 0.35,
+        "64": 0.7,
+        "128": 1.0,
+        "256": 0.95,
+        "512": 0.85,
+        "1024": 0.75
+      }
+    },
+    "gpu_active_w": 300.0,
+    "cpu_w": 35.0,
+    "ssd_w": 6.0,
+    "hbm_gbps": 1008.0
+  },
+  "cache": {
+    "bytes_gb": 12.0,
+    "policy": "lfu"
+  },
+  "prefetch": {
+    "lookahead": 2,
+    "beta": 0.5,
+    "tau": 0.6
+  },
+  "workload": {
+    "zipf_alpha": 1.1,
+    "tokens": 4000,
+    "seed": 7
+  },
+  "predictor": {
+    "recall_at_2": 0.82,
+    "recall_by_layer": [
+      0.88,
+      0.65
+    ]
+  },
+  "_note": "Fits-in-VRAM control: the 7.5 GB 4-bit pool is smaller than the 12 GB cache, so the SSD tier is off the critical path and the rule must answer cache-only."
+}

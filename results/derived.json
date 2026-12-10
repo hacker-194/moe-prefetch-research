@@ -1,0 +1,537 @@
+{
+  "provenance": {
+    "contention_source": "results/contention_measured.json",
+    "model_configurations": [
+      "configs/qwen1.5-moe-a2.7b.json",
+      "configs/mixtral-8x7b.json",
+      "configs/deepseek-moe-16b.json",
+      "configs/one-trillion.json"
+    ],
+    "compute_profiles": "configs/roofline.json (assumed scenario inputs)",
+    "no_hardware_benchmark_run": true
+  },
+  "drive_characterization": {
+    "device": "Lexar 512GB SSD",
+    "nominal_sequential_baseline_gbps_provenance_only": 1.927,
+    "median_4k_latency_us": 99.7,
+    "note": "Host NVMe characterization metadata. The 1.927 GB/s sequential baseline is a separate measurement and is not used to derive the contention-aware admission test. The test uses the direct solo/pair completion-time curve in results/contention_measured.json."
+  },
+  "model_geometry": [
+    {
+      "name": "Qwen1.5-MoE-A2.7B",
+      "experts_per_layer": 60,
+      "top_k": 4,
+      "active_params_per_token": 108450000.0,
+      "expert_payload_bytes": 5231250.0,
+      "batch1_payload_bytes": 20924999.999999996,
+      "model_file_note": "Fits-in-VRAM control: the 7.5 GB 4-bit pool is smaller than the 12 GB cache, so the SSD tier is off the critical path and the rule must answer cache-only."
+    },
+    {
+      "name": "Mixtral-8x7B",
+      "experts_per_layer": 8,
+      "top_k": 2,
+      "active_params_per_token": 420741120.0,
+      "expert_payload_bytes": 99090432.0,
+      "batch1_payload_bytes": 198180864.0,
+      "model_file_note": "4-bit experts: 26.2 GB pool, of which 12 GB is the expert cache on a 24 GB card, so 14.2 GB lives on the SSD. FP16 (93 GB pool) is the same model at the other end of the regime and is generated as a variant in scripts/rederive.py."
+    },
+    {
+      "name": "DeepSeek-MoE-16B",
+      "experts_per_layer": 64,
+      "top_k": 6,
+      "active_params_per_token": 103371428.57142857,
+      "expert_payload_bytes": 4668750.0,
+      "batch1_payload_bytes": 28012500.0,
+      "model_file_note": "16.4B total at 4-bit is ~9 GB, so this model also fits in 24 GB. The draft's 85 GB row was the FP16 figure."
+    },
+    {
+      "name": "Hypothetical 1T MoE",
+      "experts_per_layer": 256,
+      "top_k": 8,
+      "active_params_per_token": 550500000.0,
+      "expert_payload_bytes": 34312500.0,
+      "batch1_payload_bytes": 274500000.0,
+      "model_file_note": "Scale-only row for Table 1: 562 GB pool at 4-bit, so the SSD tier is unavoidable."
+    }
+  ],
+  "contention_curve": [
+    {
+      "payload_bytes": 262144,
+      "solo_ms": 0.2495,
+      "pair_completion_ms": 0.3902,
+      "inflation_pair_over_solo": 1.563927855711423,
+      "group_window_equivalent_gbps": 0.6718195797027166,
+      "aggregate_pair_gbps": 1.343639159405433,
+      "aggregate_gain_over_solo": 1.2788313685289596
+    },
+    {
+      "payload_bytes": 1048576,
+      "solo_ms": 0.6583,
+      "pair_completion_ms": 1.0068,
+      "inflation_pair_over_solo": 1.529393893361689,
+      "group_window_equivalent_gbps": 1.0414938418752484,
+      "aggregate_pair_gbps": 2.082987683750497,
+      "aggregate_gain_over_solo": 1.3077075883988876
+    },
+    {
+      "payload_bytes": 2097152,
+      "solo_ms": 1.0014,
+      "pair_completion_ms": 1.7827,
+      "inflation_pair_over_solo": 1.7802077092071098,
+      "group_window_equivalent_gbps": 1.1763908677848207,
+      "aggregate_pair_gbps": 2.3527817355696414,
+      "aggregate_gain_over_solo": 1.12346440792057
+    },
+    {
+      "payload_bytes": 4194304,
+      "solo_ms": 1.6136,
+      "pair_completion_ms": 3.1491,
+      "inflation_pair_over_solo": 1.9515989092711947,
+      "group_window_equivalent_gbps": 1.3319056238290305,
+      "aggregate_pair_gbps": 2.663811247658061,
+      "aggregate_gain_over_solo": 1.0248007367184275
+    },
+    {
+      "payload_bytes": 16777216,
+      "solo_ms": 5.7809,
+      "pair_completion_ms": 11.0587,
+      "inflation_pair_over_solo": 1.9129720285768652,
+      "group_window_equivalent_gbps": 1.5171056272437087,
+      "aggregate_pair_gbps": 3.0342112544874174,
+      "aggregate_gain_over_solo": 1.0454935932794993
+    },
+    {
+      "payload_bytes": 67108864,
+      "solo_ms": 19.8781,
+      "pair_completion_ms": 39.473,
+      "inflation_pair_over_solo": 1.9857531655439906,
+      "group_window_equivalent_gbps": 1.7001206900919617,
+      "aggregate_pair_gbps": 3.4002413801839233,
+      "aggregate_gain_over_solo": 1.0071745243584223
+    },
+    {
+      "payload_bytes": 134217728,
+      "solo_ms": 39.1766,
+      "pair_completion_ms": 77.9693,
+      "inflation_pair_over_solo": 1.9902007831205364,
+      "group_window_equivalent_gbps": 1.7214176348896295,
+      "aggregate_pair_gbps": 3.442835269779259,
+      "aggregate_gain_over_solo": 1.004923732802526
+    },
+    {
+      "payload_bytes": 198180864,
+      "solo_ms": 57.6531,
+      "pair_completion_ms": 115.132,
+      "inflation_pair_over_solo": 1.996978479908279,
+      "group_window_equivalent_gbps": 1.7213360664280999,
+      "aggregate_pair_gbps": 3.4426721328561998,
+      "aggregate_gain_over_solo": 1.0015130458951464
+    }
+  ],
+  "queue_depth_sweep": [
+    {
+      "chunk_bytes": 262144,
+      "aggregate_gbps_by_qd": {
+        "1": 1.4679,
+        "2": 1.7702,
+        "4": 1.8584,
+        "8": 2.2134
+      },
+      "qd8_over_qd1": 1.507868383404864
+    },
+    {
+      "chunk_bytes": 1048576,
+      "aggregate_gbps_by_qd": {
+        "1": 1.5784,
+        "2": 2.1481,
+        "4": 2.5589,
+        "8": 2.8721
+      },
+      "qd8_over_qd1": 1.8196274708565636
+    },
+    {
+      "chunk_bytes": 2097152,
+      "aggregate_gbps_by_qd": {
+        "1": 2.3312,
+        "2": 2.5992,
+        "4": 2.8639,
+        "8": 3.0846
+      },
+      "qd8_over_qd1": 1.323181194234729
+    },
+    {
+      "chunk_bytes": 4194304,
+      "aggregate_gbps_by_qd": {
+        "1": 2.716,
+        "2": 2.9158,
+        "4": 3.1095,
+        "8": 3.2408
+      },
+      "qd8_over_qd1": 1.1932253313696612
+    },
+    {
+      "chunk_bytes": 16777216,
+      "aggregate_gbps_by_qd": {
+        "1": 3.2505,
+        "2": 3.3139,
+        "4": 3.3378,
+        "8": 3.369
+      },
+      "qd8_over_qd1": 1.0364559298569451
+    },
+    {
+      "chunk_bytes": 67108864,
+      "aggregate_gbps_by_qd": {
+        "1": 3.397,
+        "2": 3.4152,
+        "4": 3.3512,
+        "8": 3.3245
+      },
+      "qd8_over_qd1": 0.9786576390933177
+    }
+  ],
+  "protocol_comparison": [
+    {
+      "dataset": "Archived (legacy timing)",
+      "repeats": 7,
+      "solo_median_ms": 57.7231,
+      "pair_group_makespan_median_ms": 115.1647,
+      "pair_over_solo_ratio": 1.9951232695402705
+    },
+    {
+      "dataset": "Fresh synchronized",
+      "repeats": 30,
+      "solo_median_ms": 57.6531,
+      "pair_group_makespan_median_ms": 115.132,
+      "pair_over_solo_ratio": 1.996978479908279
+    }
+  ],
+  "boundary": {
+    "compute_profiles": {
+      "laptop_reference": {
+        "note": "Illustrative lower-end reference profile; 6 TFLOP/s arithmetic rate and 128 GB/s HBM-like bandwidth are assumed scenario inputs, not a claim about a specific GPU.",
+        "hbm_gbps": 128.0,
+        "tflops": 6.0
+      },
+      "datacenter_reference": {
+        "note": "Illustrative high-end reference profile; 45 TFLOP/s arithmetic rate and 1555 GB/s HBM-like bandwidth are assumed scenario inputs, not a claim about a specific GPU.",
+        "hbm_gbps": 1555.0,
+        "tflops": 45.0
+      }
+    },
+    "models": [
+      {
+        "model": "Qwen1.5-MoE-A2.7B",
+        "compute_profile": "laptop_reference",
+        "theta_pair_b1": 374.6784089364081,
+        "theta_pair_b1_extrapolated_high": false,
+        "pair_completion_b1_ms": 13.544624483051155,
+        "group_window_equivalent_gbps_b1": 1.544893328433295,
+        "compute_window_b1_ms": 0.4765869140625,
+        "sufficient_batch_s1": {
+          "batch": 5045,
+          "status": "upper_extrapolated",
+          "pair_completion_ms": 182.34382356916154,
+          "compute_window_ms": 182.37675000000002,
+          "payload_bytes_per_drive": 313875000.0
+        },
+        "sufficient_batch_s16": {
+          "batch": 354,
+          "status": "interpolated",
+          "pair_completion_ms": 12.765593886608183,
+          "compute_window_ms": 12.7971,
+          "payload_bytes_per_drive": 19617187.499515094
+        },
+        "sufficient_drives_b1": {
+          "drives": 60,
+          "status": "interpolated"
+        },
+        "assumptions": [
+          "independent uniform top-k routing across tokens",
+          "no experts resident in RAM/VRAM; each distinct expert is read from SSD",
+          "two equal-sized concurrent reads provide a symmetric group-makespan proxy, not a mixed-size demand/prefetch model",
+          "S identical independent drives split the payload evenly",
+          "compute/HBM roofline parameters are assumed reference inputs, not measurements",
+          "the test is a sufficient reference-model condition, not an observed system crossover"
+        ],
+        "profile_display_name": "Laptop reference",
+        "profile_parameters_assumed": true
+      },
+      {
+        "model": "Mixtral-8x7B",
+        "compute_profile": "laptop_reference",
+        "theta_pair_b1": 820.9228515625001,
+        "theta_pair_b1_extrapolated_high": false,
+        "pair_completion_b1_ms": 115.132,
+        "group_window_equivalent_gbps_b1": 1.7213360664280999,
+        "compute_window_b1_ms": 1.84896,
+        "sufficient_batch_s1": {
+          "batch": 3284,
+          "status": "upper_extrapolated",
+          "pair_completion_ms": 460.528,
+          "compute_window_ms": 460.57127935999995,
+          "payload_bytes_per_drive": 792723456.0
+        },
+        "sufficient_batch_s16": {
+          "batch": 214,
+          "status": "interpolated",
+          "pair_completion_ms": 29.877797485924475,
+          "compute_window_ms": 30.01286656,
+          "payload_bytes_per_drive": 49545216.0
+        },
+        "sufficient_drives_b1": {
+          "drives": 91,
+          "status": "interpolated"
+        },
+        "assumptions": [
+          "independent uniform top-k routing across tokens",
+          "no experts resident in RAM/VRAM; each distinct expert is read from SSD",
+          "two equal-sized concurrent reads provide a symmetric group-makespan proxy, not a mixed-size demand/prefetch model",
+          "S identical independent drives split the payload evenly",
+          "compute/HBM roofline parameters are assumed reference inputs, not measurements",
+          "the test is a sufficient reference-model condition, not an observed system crossover"
+        ],
+        "profile_display_name": "Laptop reference",
+        "profile_parameters_assumed": true
+      },
+      {
+        "model": "DeepSeek-MoE-16B",
+        "compute_profile": "laptop_reference",
+        "theta_pair_b1": 513.7665562303072,
+        "theta_pair_b1_extrapolated_high": false,
+        "pair_completion_b1_ms": 17.702927623250016,
+        "group_window_equivalent_gbps_b1": 1.5823653915417912,
+        "compute_window_b1_ms": 0.45426897321428567,
+        "sufficient_batch_s1": {
+          "batch": 5038,
+          "status": "upper_extrapolated",
+          "pair_completion_ms": 173.58609154110863,
+          "compute_window_ms": 173.5950857142857,
+          "payload_bytes_per_drive": 298800000.0
+        },
+        "sufficient_batch_s16": {
+          "batch": 355,
+          "status": "interpolated",
+          "pair_completion_ms": 12.201721490976194,
+          "compute_window_ms": 12.232285714285712,
+          "payload_bytes_per_drive": 18674999.99999999
+        },
+        "sufficient_drives_b1": {
+          "drives": 86,
+          "status": "interpolated"
+        },
+        "assumptions": [
+          "independent uniform top-k routing across tokens",
+          "no experts resident in RAM/VRAM; each distinct expert is read from SSD",
+          "two equal-sized concurrent reads provide a symmetric group-makespan proxy, not a mixed-size demand/prefetch model",
+          "S identical independent drives split the payload evenly",
+          "compute/HBM roofline parameters are assumed reference inputs, not measurements",
+          "the test is a sufficient reference-model condition, not an observed system crossover"
+        ],
+        "profile_display_name": "Laptop reference",
+        "profile_parameters_assumed": true
+      },
+      {
+        "model": "Hypothetical 1T MoE",
+        "compute_profile": "laptop_reference",
+        "theta_pair_b1": 869.0416913436547,
+        "theta_pair_b1_extrapolated_high": true,
+        "pair_completion_b1_ms": 159.46915036156065,
+        "group_window_equivalent_gbps_b1": 1.7213360664280999,
+        "compute_window_b1_ms": 2.419189453125,
+        "sufficient_batch_s1": {
+          "batch": 27810,
+          "status": "upper_extrapolated",
+          "pair_completion_ms": 5103.012811569941,
+          "compute_window_ms": 5103.135,
+          "payload_bytes_per_drive": 8784000000.0
+        },
+        "sufficient_batch_s16": {
+          "batch": 1739,
+          "status": "upper_extrapolated",
+          "pair_completion_ms": 318.9383007231213,
+          "compute_window_ms": 319.10650000000004,
+          "payload_bytes_per_drive": 549000000.0
+        },
+        "sufficient_drives_b1": {
+          "drives": 91,
+          "status": "interpolated"
+        },
+        "assumptions": [
+          "independent uniform top-k routing across tokens",
+          "no experts resident in RAM/VRAM; each distinct expert is read from SSD",
+          "two equal-sized concurrent reads provide a symmetric group-makespan proxy, not a mixed-size demand/prefetch model",
+          "S identical independent drives split the payload evenly",
+          "compute/HBM roofline parameters are assumed reference inputs, not measurements",
+          "the test is a sufficient reference-model condition, not an observed system crossover"
+        ],
+        "profile_display_name": "Laptop reference",
+        "profile_parameters_assumed": true
+      },
+      {
+        "model": "Qwen1.5-MoE-A2.7B",
+        "compute_profile": "datacenter_reference",
+        "theta_pair_b1": 2810.0880670230613,
+        "theta_pair_b1_extrapolated_high": false,
+        "pair_completion_b1_ms": 13.544624483051155,
+        "group_window_equivalent_gbps_b1": 1.544893328433295,
+        "compute_window_b1_ms": 0.03923030546623794,
+        "sufficient_batch_s1": {
+          "batch": 37831,
+          "status": "upper_extrapolated",
+          "pair_completion_ms": 182.34382356916154,
+          "compute_window_ms": 182.34542000000002,
+          "payload_bytes_per_drive": 313875000.0
+        },
+        "sufficient_batch_s16": {
+          "batch": 2649,
+          "status": "interpolated",
+          "pair_completion_ms": 12.765593886897799,
+          "compute_window_ms": 12.768180000000001,
+          "payload_bytes_per_drive": 19617187.5
+        },
+        "sufficient_drives_b1": {
+          "drives": null,
+          "status": "below_calibration",
+          "detail": "passing would require unmeasured sub-256-KiB per-drive requests"
+        },
+        "assumptions": [
+          "independent uniform top-k routing across tokens",
+          "no experts resident in RAM/VRAM; each distinct expert is read from SSD",
+          "two equal-sized concurrent reads provide a symmetric group-makespan proxy, not a mixed-size demand/prefetch model",
+          "S identical independent drives split the payload evenly",
+          "compute/HBM roofline parameters are assumed reference inputs, not measurements",
+          "the test is a sufficient reference-model condition, not an observed system crossover"
+        ],
+        "profile_display_name": "Datacenter reference",
+        "profile_parameters_assumed": true
+      },
+      {
+        "model": "Mixtral-8x7B",
+        "compute_profile": "datacenter_reference",
+        "theta_pair_b1": 6156.921386718751,
+        "theta_pair_b1_extrapolated_high": false,
+        "pair_completion_b1_ms": 115.132,
+        "group_window_equivalent_gbps_b1": 1.7213360664280999,
+        "compute_window_b1_ms": 0.1521973504823151,
+        "sufficient_batch_s1": {
+          "batch": 24628,
+          "status": "upper_extrapolated",
+          "pair_completion_ms": 460.528,
+          "compute_window_ms": 460.53388014933336,
+          "payload_bytes_per_drive": 792723456.0
+        },
+        "sufficient_batch_s16": {
+          "batch": 1598,
+          "status": "interpolated",
+          "pair_completion_ms": 29.877797485924475,
+          "compute_window_ms": 29.881969322666666,
+          "payload_bytes_per_drive": 49545216.0
+        },
+        "sufficient_drives_b1": {
+          "drives": null,
+          "status": "below_calibration",
+          "detail": "passing would require unmeasured sub-256-KiB per-drive requests"
+        },
+        "assumptions": [
+          "independent uniform top-k routing across tokens",
+          "no experts resident in RAM/VRAM; each distinct expert is read from SSD",
+          "two equal-sized concurrent reads provide a symmetric group-makespan proxy, not a mixed-size demand/prefetch model",
+          "S identical independent drives split the payload evenly",
+          "compute/HBM roofline parameters are assumed reference inputs, not measurements",
+          "the test is a sufficient reference-model condition, not an observed system crossover"
+        ],
+        "profile_display_name": "Datacenter reference",
+        "profile_parameters_assumed": true
+      },
+      {
+        "model": "DeepSeek-MoE-16B",
+        "compute_profile": "datacenter_reference",
+        "theta_pair_b1": 3853.2491717273037,
+        "theta_pair_b1_extrapolated_high": false,
+        "pair_completion_b1_ms": 17.702927623250016,
+        "group_window_equivalent_gbps_b1": 1.5823653915417912,
+        "compute_window_b1_ms": 0.037393201653651814,
+        "sufficient_batch_s1": {
+          "batch": 37784,
+          "status": "upper_extrapolated",
+          "pair_completion_ms": 173.58609154110863,
+          "compute_window_ms": 173.59049142857143,
+          "payload_bytes_per_drive": 298800000.0
+        },
+        "sufficient_batch_s16": {
+          "batch": 2656,
+          "status": "interpolated",
+          "pair_completion_ms": 12.2017214909762,
+          "compute_window_ms": 12.202422857142857,
+          "payload_bytes_per_drive": 18675000.0
+        },
+        "sufficient_drives_b1": {
+          "drives": null,
+          "status": "below_calibration",
+          "detail": "passing would require unmeasured sub-256-KiB per-drive requests"
+        },
+        "assumptions": [
+          "independent uniform top-k routing across tokens",
+          "no experts resident in RAM/VRAM; each distinct expert is read from SSD",
+          "two equal-sized concurrent reads provide a symmetric group-makespan proxy, not a mixed-size demand/prefetch model",
+          "S identical independent drives split the payload evenly",
+          "compute/HBM roofline parameters are assumed reference inputs, not measurements",
+          "the test is a sufficient reference-model condition, not an observed system crossover"
+        ],
+        "profile_display_name": "Datacenter reference",
+        "profile_parameters_assumed": true
+      },
+      {
+        "model": "Hypothetical 1T MoE",
+        "compute_profile": "datacenter_reference",
+        "theta_pair_b1": 6517.8126850774115,
+        "theta_pair_b1_extrapolated_high": true,
+        "pair_completion_b1_ms": 159.46915036156065,
+        "group_window_equivalent_gbps_b1": 1.7213360664280999,
+        "compute_window_b1_ms": 0.19913585209003215,
+        "sufficient_batch_s1": {
+          "batch": 208571,
+          "status": "upper_extrapolated",
+          "pair_completion_ms": 5103.012811569941,
+          "compute_window_ms": 5103.037133333333,
+          "payload_bytes_per_drive": 8784000000.0
+        },
+        "sufficient_batch_s16": {
+          "batch": 13036,
+          "status": "upper_extrapolated",
+          "pair_completion_ms": 318.9383007231213,
+          "compute_window_ms": 318.9474666666667,
+          "payload_bytes_per_drive": 549000000.0
+        },
+        "sufficient_drives_b1": {
+          "drives": null,
+          "status": "below_calibration",
+          "detail": "passing would require unmeasured sub-256-KiB per-drive requests"
+        },
+        "assumptions": [
+          "independent uniform top-k routing across tokens",
+          "no experts resident in RAM/VRAM; each distinct expert is read from SSD",
+          "two equal-sized concurrent reads provide a symmetric group-makespan proxy, not a mixed-size demand/prefetch model",
+          "S identical independent drives split the payload evenly",
+          "compute/HBM roofline parameters are assumed reference inputs, not measurements",
+          "the test is a sufficient reference-model condition, not an observed system crossover"
+        ],
+        "profile_display_name": "Datacenter reference",
+        "profile_parameters_assumed": true
+      }
+    ]
+  },
+  "method": {
+    "paired_read_interpolation": "log-log interpolation between adjacent measured pair-completion points",
+    "high_payload_extrapolation": "linear in payload using final measured pair-completion time per byte",
+    "low_payload_extrapolation": "not performed; payloads below 256 KiB are uncalibrated",
+    "pair_time_definition": "wall-clock time until both of two equal-sized reads complete",
+    "group_window_equivalent_rate": "one read payload divided by pair group makespan; not individually timed stream throughput",
+    "aggregate_pair_rate": "two payloads divided by pair group makespan; not a one-stream bandwidth multiplier",
+    "multi_drive_assumption": "identical independent drives, evenly sharded payload; not measured",
+    "compute_profile": "assumed reference roofline parameters, not measured GPU performance",
+    "routing_model": "independent uniform top-k; no expert cache residency"
+  },
+  "legacy_sweep_used_as_evidence": false
+}

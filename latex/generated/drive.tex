@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\centering
+\small
+
+\caption{Separate host-NVMe request-size characterization. O\_DIRECT, queue depth one, 200 samples per size. This request-size sweep is contextual only; its rates are not substituted for the paired-read service curve.}
+\label{tab:drive}
+\begin{tabular}{rrrr}
+\toprule
+Request (KiB) & Median (ms) & Payload rate (GB/s) & p10--p90 (ms) \\
+\midrule
+4 & 0.100 & 0.041 & 0.060--0.122 \\
+16 & 0.131 & 0.125 & 0.108--0.202 \\
+64 & 0.233 & 0.281 & 0.165--0.295 \\
+128 & 0.340 & 0.385 & 0.215--0.394 \\
+256 & 0.438 & 0.599 & 0.280--0.485 \\
+512 & 0.510 & 1.027 & 0.368--0.551 \\
+1024 & 0.761 & 1.378 & 0.620--0.823 \\
+2048 & 1.122 & 1.869 & 0.961--1.230 \\
+4096 & 1.900 & 2.208 & 1.720--2.009 \\
+\bottomrule
+\end{tabular}
+\end{table*}
