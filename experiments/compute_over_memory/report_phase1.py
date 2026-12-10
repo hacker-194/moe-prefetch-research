@@ -18,7 +18,7 @@ def gb(ms: float, nbytes: int) -> float:
 def write_latex(run: dict, env: dict) -> list[Path]:
     """Emit paper tables from the same summary the markdown report uses."""
     TEX.mkdir(parents=True, exist_ok=True)
-    cpu = env["cpu"]["model"].replace(" @ ", " ``@'' ").replace("%", r"\%")
+    cpu = env["cpu"]["model"].replace(" @ ", " ").replace("%", r"\%")
     mem = env["memory"]
     total_gib = int(mem["MemTotal"].split()[0]) / 1024**2
     avail_gib = int(mem["MemAvailable"].split()[0]) / 1024**2
@@ -123,7 +123,8 @@ def write_latex(run: dict, env: dict) -> list[Path]:
         "\\addlegendentry{median}\n"
         f"\\addplot[mark=square*,thick,dashed] coordinates {{{p95}}};\n"
         "\\addlegendentry{p95}\n"
-        f"\\addplot[black,dotted,forget plot] coordinates {{(0.7,{solo_p50:.2f}) (8.3,{solo_p50:.2f})}};\n"
+        f"\\addplot[black,dotted,thick] coordinates {{(1,{solo_p50:.2f}) (8,{solo_p50:.2f})}};\n"
+        "\\addlegendentry{solo median}\n"
         "\\end{axis}\n\\end{tikzpicture}\n"
         "\\caption{Demand read latency versus in-flight prefetch depth, 4 MiB demand with 16 MiB "
         "prefetches, 150 samples per point. The lower dotted reference is the solo median in the same "

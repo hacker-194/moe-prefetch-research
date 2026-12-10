@@ -1,7 +1,7 @@
 {
   "version": "0.10.0",
   "date": "2026-12-10",
-  "generated_utc": "2026-12-10T04:59:28Z",
+  "generated_utc": "2026-12-10T05:01:30Z",
   "artifact_boundary": {
     "present": [
       "E1/E2/E3 raw data and analyses",
@@ -132,8 +132,8 @@
     },
     {
       "path": "experiments/compute_over_memory/report_phase1.py",
-      "size_bytes": 12440,
-      "sha256": "52debb79e47a000d9cb16056b8665a7439ad226825dfd76590b6520dc34302ee"
+      "size_bytes": 12466,
+      "sha256": "63e835f533ed23a258da7ab3270c4b7b18e917aa559631dd09f60aa583f06652"
     },
     {
       "path": "experiments/compute_over_memory/run_phase1.py",
@@ -173,7 +173,7 @@
     {
       "path": "latex/extabstract.log",
       "size_bytes": 38344,
-      "sha256": "0590525668bdd4f9fefb5f9c3d543e1aff4a7fd7a9e2657802989a72de8e5154"
+      "sha256": "de6e682c3be880134d5615a8559dfe612b387eee70a32be014a496ea4e8a6a6f"
     },
     {
       "path": "latex/extabstract.out",
@@ -183,7 +183,7 @@
     {
       "path": "latex/extabstract.pdf",
       "size_bytes": 115899,
-      "sha256": "f91f6845bf11ac5f4353c51b1350172e218a78404d6f4da77b79b230c64b09cc"
+      "sha256": "fcbfb64e7f022a9effc7d0b04a1039ef1e9d4964e546bcee4dde4823a1e6d2f1"
     },
     {
       "path": "latex/extabstract.tex",
@@ -237,13 +237,13 @@
     },
     {
       "path": "latex/generated/p1_env.tex",
-      "size_bytes": 771,
-      "sha256": "0c034ee2a8149157cbc9eb0baf8acc18f04307a1508804c8ce99d08f5fd3feaa"
+      "size_bytes": 765,
+      "sha256": "36ee8be5701b2cdc730dae0b4274b8f68adce8a69ef698996f6e344898ac6d27"
     },
     {
       "path": "latex/generated/p1_figure.tex",
-      "size_bytes": 1034,
-      "sha256": "0e0b3e3199bf85c831372ebbc5e6eb6097a6c026d523666e0868b712852a4cee"
+      "size_bytes": 1053,
+      "sha256": "985bdcfd53c134ccaa7f079f1e800810d3888851b5388a91008191b88c6dddbc"
     },
     {
       "path": "latex/generated/p1_qd.tex",
@@ -288,7 +288,7 @@
     {
       "path": "latex/main.log",
       "size_bytes": 41106,
-      "sha256": "3409e1ebb63aa14099372e114f5c727c95856f3cf7702b2e6e24b550b1ac5a8e"
+      "sha256": "91de5a3781e013aeb44b8078a3160047fb555eb33ae1c8dd5e3a3bc4f60439b1"
     },
     {
       "path": "latex/main.out",
@@ -297,8 +297,8 @@
     },
     {
       "path": "latex/main.pdf",
-      "size_bytes": 406241,
-      "sha256": "3d0a983efeb0eab98f6773498d466bb9a503b86536a58e236dd51475ee0170df"
+      "size_bytes": 405625,
+      "sha256": "ee68020e3f74ce608aff30afb1ca8dd30c4bc881c880a2d779dfb76e205c22d8"
     },
     {
       "path": "latex/main.tex",
@@ -323,7 +323,7 @@
     {
       "path": "latex/workshop.log",
       "size_bytes": 39608,
-      "sha256": "8914524a40ca06f9cdba96d58791a08a42e114b536db325629bc9284a8378221"
+      "sha256": "2fcaa33995e779164b1a00295e66ab904d2e31e06c72e9114a0d478d725fc352"
     },
     {
       "path": "latex/workshop.out",
@@ -332,8 +332,8 @@
     },
     {
       "path": "latex/workshop.pdf",
-      "size_bytes": 163976,
-      "sha256": "b853965412d704f11978bbcfda4b68c960949fcb569b018d6ead80a1d4c12577"
+      "size_bytes": 163292,
+      "sha256": "29370ed6212d30ab1050294f61e96f2225ebb4f5347350af883f2189f4ce445a"
     },
     {
       "path": "latex/workshop.tex",
