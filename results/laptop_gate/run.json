@@ -1,0 +1,67 @@
+{
+  "generated_utc": "2026-12-11T01:36:53Z",
+  "host": "local laptop",
+  "protocol": "O_DIRECT io_uring reads; userspace submit-to-completion observation",
+  "demand_bytes": 4194304,
+  "prefetch_bytes": 16777216,
+  "delay_us": 200,
+  "reps": 30,
+  "p95_budget": 1.25,
+  "solo": {
+    "n": 30,
+    "p50_ms": 2.0116484999999997,
+    "p95_ms": 2.2172469999999995
+  },
+  "configs": [
+    {
+      "qd": 1,
+      "delay_us": 200,
+      "demand": {
+        "n": 30,
+        "p50_ms": 7.1198305,
+        "p95_ms": 8.331367700000001
+      },
+      "prefetch": {
+        "n": 30,
+        "p50_ms": 8.333566999999999,
+        "p95_ms": 8.9802958
+      },
+      "p95_ratio_vs_solo": 3.7575280065775276,
+      "within_budget": false
+    },
+    {
+      "qd": 4,
+      "delay_us": 200,
+      "demand": {
+        "n": 30,
+        "p50_ms": 20.778064,
+        "p95_ms": 28.2729134
+      },
+      "prefetch": {
+        "n": 120,
+        "p50_ms": 17.095881,
+        "p95_ms": 27.70772065
+      },
+      "p95_ratio_vs_solo": 12.75135941101736,
+      "within_budget": false
+    },
+    {
+      "qd": 8,
+      "delay_us": 200,
+      "demand": {
+        "n": 30,
+        "p50_ms": 40.115808,
+        "p95_ms": 41.844968449999996
+      },
+      "prefetch": {
+        "n": 240,
+        "p50_ms": 24.373006,
+        "p95_ms": 40.82401175
+      },
+      "p95_ratio_vs_solo": 18.87248847331849,
+      "within_budget": false
+    }
+  ],
+  "gate_allowed_qd": 0,
+  "policy": "admit prefetch only while the measured p95 ratio is within budget"
+}
